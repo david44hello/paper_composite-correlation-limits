@@ -1,0 +1,44 @@
+paper_claim	paper_lines	lean_declaration	scope_class	scope_notes
+Lemma 2.1 (moments)	145-157		NOT-FORMALIZED	Not formalized here: rests on stationary random fields and Fourier projections on L^2(Omega). Theorem 1 rows take spectral measures with matched moments as their input.
+Lemma 2.2 (local-to-effective H-convergence)	163-188		NOT-FORMALIZED	Not formalized here: rests on H-convergence and stochastic homogenization.
+Theorem 1(1), upper bound (spectral form)	195-221	CompositeCorrelation.thm1_upper_spectral	PROVED-GIVEN	Stated for two probability measures on [0,1] with equal moments 1..K, assuming the Chebyshev error of [KVZ12, Theorem 2.1] (hypothesis hKVZ). That error bound is itself proved here (kvz12_error_bound), so thm1_upper_unconditional holds with no assumption.
+Theorem 1(1), sharpness (spectral form)	195-208; 240	CompositeCorrelation.thm1_sharp_spectral	PROVED-GIVEN	Stated for probability measures on [0,1], assuming the equioscillation of the best approximation at the value of [KVZ12, Theorem 2.1] (hypothesis halt). That equioscillation is itself proved here (kvz12_equioscillation), so thm1_sharp_unconditional holds with no assumption. The realization by media is not formalized.
+Theorem 1(1): the best-approximation error used in its proof ([KVZ12, Theorem 2.1], upper half)	217-220	CompositeCorrelation.kvz12_error_bound	PROVED	The cited error bound, proved here.
+Theorem 1(1): equioscillation of the best approximation used in its proof	240	CompositeCorrelation.kvz12_equioscillation	PROVED	The alternation points with the cited value, proved here.
+Theorem 1(1), upper bound (spectral form), with no cited input	195-221	CompositeCorrelation.thm1_upper_unconditional	PROVED	Stated for two probability measures on [0,1] with equal moments 1..K.
+Theorem 1(1), sharpness (spectral form), with no cited input	195-208; 240	CompositeCorrelation.thm1_sharp_unconditional	PROVED	Stated for probability measures on [0,1]; realization by media is not formalized.
+Theorem 1(2), Theorem 1(3)	205-207; 223-242		NOT-FORMALIZED	Not formalized here: rests on band-strip media, dead-leaves mosaics and homogenization.
+Display (6) and the proof of Theorem 2(1): q in (0,1), 4q sqrt(kappa)/(1-q^2) = kappa-1	258-261; 294-298	CompositeCorrelation.qOf_facts	PROVED	
+Display (8), Schwarz-Pick-Blaschke bound	284-291	CompositeCorrelation.schwarzPick_blaschke	PROVED	For real Schur functions agreeing to order s at 0 and at distinct nodes in (0,1); both inequalities of display (8), the first in the multiplied-out form of the atanh bound.
+Theorem 2(1), absolute diameter (upper bound)	265-276	CompositeCorrelation.thm2_abs_upper	PROVED	Stated over pairs of real Schur functions (display (6)); the reduction of media to real Schur functions is not formalized.
+Theorem 2(1), absolute diameter (sharpness)	265-276; 294-298	CompositeCorrelation.thm2_abs_sharp	PROVED	Extremal pair of real Schur functions; realization by finite-range media is not formalized.
+Theorem 2(1), multiplicative diameter (upper bound)	265-276; 300	CompositeCorrelation.thm2_mult_upper	PROVED	Stated over pairs of real Schur functions.
+Theorem 2(1), multiplicative diameter (sharpness)	265-276; 300	CompositeCorrelation.thm2_mult_sharp	PROVED	Extremal pair of real Schur functions.
+Theorem 2(1), minimax relative error	277; 300	CompositeCorrelation.thm2_minimax_relative	PROVED	For a two-point fiber at the extremal ratio.
+Theorem 2(2), even/odd parity	278	CompositeCorrelation.thm2_parity	PROVED	
+Theorem 2(2), planar Hashin-Shtrikman endpoints	278; 300	CompositeCorrelation.thm2_hs2d_endpoints	PROVED	
+Theorem 2(2), gap peak	278	CompositeCorrelation.thm2_hs2d_gap_peak	PROVED	
+Theorem 2(2), ratio peak	278	CompositeCorrelation.thm2_hs2d_ratio_peak	PROVED	
+Theorem 2(3) and the calibration realization	279-280; 304-339		NOT-FORMALIZED	Not formalized here: realization by finite-range media rests on homogenization, coupling and Brouwer's theorem for random media.
+Theorem 2B	346-353		NOT-FORMALIZED	Not formalized here: the adversary argument realizes transcripts by media.
+Theorem 2C, display (11)	363-374	CompositeCorrelation.thm2C_strict	PROVED	The printed strict inequality, for p in {1,2} and every s >= 1. The exactness clause for s = 1 rests on media realization and is not formalized.
+Corollary (d >= 3 lower bound)	405-417		NOT-FORMALIZED	Not formalized here: Schulgasser sweeps of random media and homogenization.
+Theorem 3, Hashin-Shtrikman bounds from two moments	431-434	CompositeCorrelation.thm3_hs_bounds	PROVED	For a probability measure on [0,1] with the stated first two moments; the isotropy step that fixes the second moment is a hypothesis (not formalized).
+Theorem 3, display (14)	449-453	CompositeCorrelation.thm3_s2_match	PROVED	
+Theorem 3, nested-slab laminate closed form	456-464	CompositeCorrelation.thm3_laminate	PROVED	The scalar recursion of the proof; that homogenization produces this recursion is not formalized.
+Theorem 3, uniform weights give the Hashin-Shtrikman bounds	465	CompositeCorrelation.thm3_laminate_HS	PROVED	
+Theorem 3 (twins, closure)	423-429; 436-470		NOT-FORMALIZED	Not formalized here: nested-slab random media, dead leaves and homogenization.
+Theorem 4, Lagrange weights kill polynomials	490	CompositeCorrelation.thm4_lagrange_kill	PROVED	
+Theorem 4, the two moment-matched laws	490	CompositeCorrelation.thm4_laws	PROVED	Signed weights and equal unnormalized moments of the two parts.
+Theorem 4, tail of the plus law	491-495	CompositeCorrelation.thm4_tail	PROVED	Weight ratios to |w_0| and their sum.
+Theorem 4, display (15) and parameter checks	486-488; 501-518	CompositeCorrelation.thm4_parameters	PROVED	Selected parameter checks of the proof.
+Theorem 4 (percolation and conductivity laws)	476-482; 496-531		NOT-FORMALIZED	Not formalized here: rests on Poisson point processes, continuum percolation and stationary flux fields.
+Theorem 5, unit-circle coordinate	574-577	CompositeCorrelation.thm5_q_circle	PROVED	
+Theorem 5(1), unit-modulus phase law	553; 579-583	CompositeCorrelation.thm5_unit_modulus	PROVED	For the representation of display (6) with a real Schur function; planar duality for media is not formalized.
+Display (16)	549-550	CompositeCorrelation.thm5_Dpl_eq	PROVED	
+Theorem 5(1), phase and chord diameters (upper bounds)	553-556; 585-592	CompositeCorrelation.thm5_phase_upper	PROVED	Stated over pairs of real Schur functions.
+Theorem 5(1), phase and chord diameters (sharpness)	553-556; 592-594	CompositeCorrelation.thm5_phase_sharp	PROVED	Extremal pair of real Schur functions; realization by media is not formalized.
+Theorem 5(2), bounds on D_pl	558; 596	CompositeCorrelation.thm5_Dpl_bounds	PROVED	
+Theorem 5(2), display (18)	558-561; 596	CompositeCorrelation.thm5_slope	PROVED	
+Theorem 5(2), s + r = Omega(Q)	563; 596	CompositeCorrelation.thm5_inverse_loss	PROVED	For the phase diameter.
+Theorem 5(3), monotonicity in the node	564-569; 598	CompositeCorrelation.thm5_node_monotone	PROVED	The adversary part of Theorem 5(3) is not formalized.

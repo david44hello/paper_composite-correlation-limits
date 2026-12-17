@@ -1,0 +1,966 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,graphicx,xcolor,microtype,needspace}
+\usepackage[noadjust]{cite}
+\usepackage[margin=0.91in]{geometry}
+\raggedbottom
+\emergencystretch=1.5em
+\renewcommand{\topfraction}{0.92}
+\renewcommand{\bottomfraction}{0.85}
+\renewcommand{\textfraction}{0.06}
+\renewcommand{\floatpagefraction}{0.55}
+\usepackage{xurl}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black]{hyperref}
+
+\hypersetup{
+  pdftitle={Spatial Correlations Cannot Pin Down a Composite's Conductivity or Tell Whether It Percolates},
+  pdfauthor={Dave Goel}
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem*{theorem2B}{Theorem 2B}
+\newtheorem*{theorem2C}{Theorem 2C}
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}{Proposition}[section]
+\newtheorem{corollary}{Corollary}[section]
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}[section]
+\newtheorem{question}{Open Question}[section]
+\newtheorem{conjecture}{Conjecture}[section]
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}[section]
+
+\DeclareMathOperator{\divop}{div}
+\DeclareMathOperator{\dist}{dist}
+\DeclareMathOperator{\atanh}{atanh}
+\DeclareMathOperator{\sech}{sech}
+\DeclareMathOperator{\coeff}{coeff}
+\DeclareMathOperator{\Var}{Var}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\repart}{Re}
+\DeclareMathOperator{\impart}{Im}
+\renewcommand{\Re}{\repart}
+\renewcommand{\Im}{\impart}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\D}{\mathbb{D}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\Aeff}{A_{\mathrm{eff}}}
+\newcommand{\Vpot}{\mathcal{V}_{\mathrm{pot}}}
+\newcommand{\Vsol}{\mathcal{V}_{\mathrm{sol}}}
+\newcommand{\LHS}{L_{\mathrm{HS}}}
+\newcommand{\UHS}{U_{\mathrm{HS}}}
+\newcommand{\Dpl}{D_{\mathrm{pl}}}
+
+\title[Correlations, Conductivity, and Percolation]{Spatial Correlations Cannot Pin Down a Composite's Conductivity or Tell Whether It Percolates}
+\author{Dave Goel}
+\subjclass[2020]{Primary 35B27, 74Q05, 78A48; Secondary 60D05, 60K35, 30J10, 41A50}
+\keywords{mathematical homogenization, two-phase composites, spatial correlation functions, Hashin--Shtrikman bounds, Blaschke products, optimal experimental design, continuum percolation, quasistatic plasmonics}
+
+\begin{document}
+
+\maketitle
+
+\begin{center}
+\vspace{-1.2\baselineskip}
+\footnotesize First version: December 17, 2026. This version: December 17, 2026.
+\end{center}
+\vspace{0.5\baselineskip}
+
+\begin{abstract}
+Predicting effective conductivity or optical response of a two-phase composite from spatial correlations $S_1,\dots,S_K$ and $r$ calibrations is a central inverse problem of homogenization physics. Across five main results for binary conductors in $\R^d$ ($d \ge 2$) of conductivities $1$ and $\kappa > 1$, we prove that sharp analytic limits are approached with exact finite-scale matching by stationary, ergodic, finite-range composites (directional in $d \ge 2$, isotropic in $d = 2$ and for $S_2$/percolation in all $d \ge 2$). Without calibration, directional uncertainty equals $(\kappa - 1)q^K$ ($q = (\sqrt{\kappa}-1)/(\sqrt{\kappa}+1)$) with full paired spectral closure; with $r$ calibrations, directional and planar-isotropic errors obey exact Blaschke laws, where deterministic sequential adaptation gives zero relative-error gain yet volume-fraction adaptation strictly beats fixed design for bandwise absolute error. Complete pair statistics $S_2(r)$ leave the entire Hashin--Shtrikman interval open; fixed $K$-matched geometries can either percolate or insulate; and low-loss planar optics near $\kappa = -1$ requires $\Omega(Q)$ orders versus $\Theta(\sqrt{\kappa})$ in DC transport. The analytic core of these results is verified in Lean.\footnotemark
+\end{abstract}
+\footnotetext{We verify in Lean 4, with checks by lake comparator using nanoda 0.4.32, the bounds, identities and extremal examples to which the proofs reduce random two-phase media; the reduction itself, which rests on stochastic homogenization, H-convergence and continuum percolation, is outside the formalization. We prove the spectral-moment bound of Theorem 1 and its sharpness, together with the best-approximation error of \cite{KVZ12} that its proof uses; the Schwarz--Pick--Blaschke bound (8), the exact absolute and multiplicative diameters of Theorem 2 over pairs of real Schur functions with their extremal pairs, the planar Hashin--Shtrikman recovery and peaks, and the strict inequality (11) of Theorem 2C; the Hashin--Shtrikman bounds of Theorem 3 from two spectral moments, the identity (14) and the nested-laminate formula; the alternating Lagrange weights of Theorem 4 with equal unnormalized moments of their signed parts, the weight ratios and selected parameter checks (15); and the unit-modulus law, the phase and chord diameters, the expansion (18) and the inverse-loss bound for the phase of Theorem 5. Lean source: \url{https://github.com/david44hello/paper_composite-correlation-limits/tree/v1/lean}}
+
+\section{Introduction}\label{sec:intro}
+
+A foundational question across materials physics, porous-media transport, continuum mechanics, and nanophotonics is how accurately the macroscopic effective conductivity tensor $\Aeff(\kappa)$ of a stationary random two-phase composite can be predicted from partial microstructural statistics. Scattering experiments (small-angle X-ray and neutron scattering, SAXS/SANS) probe the two-point correlation function $S_2(r)$; X-ray micro-computed tomography and FIB-SEM imaging allow estimation of higher-order $n$-point correlation functions $S_3,\dots,S_K$; and laboratory transport measurements supply effective conductivities at a finite set of known phase contrasts $c_1,\dots,c_r$.
+
+Two themes lie behind this inverse problem:
+
+\begin{figure}[!p]
+\centering
+\includegraphics[width=\textwidth]{figures/fig1_calibration_s025.pdf}
+\caption{\textbf{Multi-contrast calibration collapse for planar isotropic two-phase composites ($\kappa \in [5, 200]$, $d = 2$, $K \in \{1, 2\}$).}
+\textbf{(a)}~Spatial correlations $S_1, S_2$ alone ($r = 0$, dark red curve): values above the two-dimensional Hashin--Shtrikman curve are excluded (pale red), leaving an open worst-case relative prediction error (gray) that climbs to $91.60\%$ at $\kappa = 200$.
+\textbf{(b)}~Optimal multi-contrast calibration collapse established in Theorem~\ref{thm:blaschke} and Theorem~2B (extending fixed-contrast Nevanlinna--Pick cross-property bounds~\cite{CM95,Mil02} to full spatial-correlation sharpness and optimal node design): keeping the prior $r = 0$ curve and exclusion region intact, adding $r = 1, 2, 3$ optimal Zolotarev--Blaschke calibration contrasts (amber, teal, and dark green curves; calibration nodes marked by triangles at bottom for $r = 3$) newly rules out the red-hatched uncertainty band, cutting worst-case relative error by factors of $4.65\times$, $24.46\times$, and $119.36\times$ (to $0.767\%$), while deterministic sequential adaptive design yields zero further worst-case relative-error improvement.}
+\label{fig:overview}
+\end{figure}
+
+\begin{itemize}
+\item \emph{Analytic representation, moment bounds, and optimal recovery.} Bergman~\cite{Ber78,Ber80}, Milton~\cite{Mil81a,Mil81b,Mil02}, Golden and Papanicolaou~\cite{GP83}, and Milton and Putinar~\cite{MP22} established that the effective conductivity of a two-phase composite admits a Stieltjes--Herglotz integral representation over a positive spectral measure $\mu_e$ on $[0,1]$, whose $j$-th moment (in the normalization~\eqref{eq:spectral}) is a singular integral contraction of the spatial correlation functions through order $j$. Truncating at $K$ moments yields Pad\'e and Chebyshev--Markov bounds~\cite{Mil81a,Mil02,Tor02}, while Clark and Milton~\cite{CM95} and Milton~\cite[Ch.~27]{Mil02} derived sharp conditional cross-property and multi-contrast response bounds with sequential-laminate attainment via fractional-linear (Schur/Nevanlinna--Pick) transformations, complementing optimal recovery in $H^\infty$ via Blaschke products~\cite{DMR87} and classical optimal-recovery theory for adaptive versus non-adaptive information~\cite{Bak71,TW80}. Bergman~\cite{Ber80} and Kern, Miller, and Milton~\cite{KMM20} derived circular-arc bounds for low-loss complex permittivity near surface-plasmon resonances, and single-composite $G$-closure and inverse Stieltjes characterizations continue to advance rapidly~\cite{Bog26,Gra16,Gra21,Mil21}.
+\item \emph{Microstructural degeneracy.} Distinct microstructures can share identical two-point correlation functions $S_2$ yet differ sharply in percolation and transport, as shown by Torquato~\cite{Tor02}, Jiao, Stillinger, and Torquato~\cite{JST10}, Gommes, Jiao, and Torquato~\cite{GJT12a,GJT12b}, Fern\'andez and Fritzen~\cite{FF20}, and Skolnick and Torquato~\cite{ST21,ST25}. On discrete periodic grids, Fern\'andez and Fritzen~\cite[Eq.~57]{FF20} built $S_2$-matched pairs whose conductivities differ by $16.5\%$--$22.1\%$ across two mesh resolutions. For hierarchical laminates, Quintanilla and Torquato~\cite{QT96} computed $n$-point correlations explicitly. Dead-leaves random tessellations and their correlations were studied by Matheron~\cite{Mat68}, Jeulin~\cite{Jeu97}, Penrose~\cite{Pen18}, and Gommes~\cite{Gom26}, while Benjamini, Gurel-Gurevich, and Peled~\cite{BGP12} analyzed $k$-wise independent percolation on graphs.
+\end{itemize}
+
+A basic gap sits between \emph{scalar moment bounds} and \emph{full spatial-correlation realizability}. Fixing the functions $S_1,\dots,S_K$ at all spatial configurations is far stronger than fixing $K$ scalar spectral integrals. Standard hierarchical laminates~\cite{FM86,Mil02,Tar85} realize a single spectral measure by separating length scales, but altering a deeper scale changes $S_j$ unless the spatial hierarchy is coupled across both media together. In the same way, the coated-sphere endpoints for the Hashin--Shtrikman bounds~\cite{HS62} are built separately and do not match $S_2(r)$ spatially at arbitrary $\phi \in (0,1)$. Classical cross-property bounds~\cite{CM95,Mil02} also treat calibration contrasts as fixed rather than analyzing adaptive design. Finally, earlier complex-permittivity bounds~\cite{Ber80,KMM20} left open both the exact phase diameter along the unit circle from correlations plus DC tests and how inverse-loss scaling near $\kappa = -1$ compares with real DC contrast scaling.
+
+\subsection{Overview of Main Results}\label{subsec:overview}
+
+Write $\chi \colon \R^d \to \{0,1\}$ for the indicator of the better-conducting phase (conductivity $\kappa > 1$, background $1$), with $S_j(x_1,\dots,x_j) = \E[\chi(x_1)\cdots\chi(x_j)]$ and $q(\kappa) = (\sqrt{\kappa}-1)/(\sqrt{\kappa}+1)$. Figure~\ref{fig:overview} compares the uncalibrated two-point uncertainty ceiling with the Zolotarev--Blaschke calibration collapse proved here. Table~\ref{tab:summary} places all five main theorems and Corollary~\ref{cor:d3} side by side against prior work.
+
+\begin{table}[!tbp]
+\centering
+\caption{Comparison of prior literature and the exact sharp limits established across Theorems~\ref{thm:directional}--\ref{thm:plasmonic} and Corollary~\ref{cor:d3}.}
+\label{tab:summary}
+\scriptsize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}p{3.2cm}>{\raggedright\arraybackslash}p{4.8cm}>{\raggedright\arraybackslash}p{4.3cm}@{}}
+\toprule
+Result \& Regime & Prior Literature & This Paper (Exact Sharp Limit) & Physical / Methodological Consequence \\
+\midrule
+\textbf{Theorem~\ref{thm:directional}} (\S\ref{sec:thm1}): any $d \ge 2$, all $K \ge 1$, $r = 0$; identical $S_1,\dots,S_K$ & Scalar $K$-moment Pad\'e / Chebyshev--Markov bounds~\cite{Mil81a,Mil02}; no paired spatial $S_1,\dots,S_K$ closure & $\sup |e\cdot(\Aeff^{(1)}-\Aeff^{(2)})e| = (\kappa-1)q^K$ with full paired spectral closure on $[0,1]$ (stationary ergodic or finite-range) & $\Theta(\sqrt{\kappa})$ correlation orders necessary and sufficient; exact minimax error $\frac{1}{2}(\kappa-1)q^K$ \\
+\addlinespace[3pt]
+\textbf{Theorems~\ref{thm:blaschke}, 2B, 2C \& Cor.~\ref{cor:d3}} (\S\ref{sec:thm2}): $p=1$ (all $d\ge 2$) or $p=2$ ($d=2$); $S_1,\dots,S_K$ + $r$ calibrations & Fixed-contrast cross-property bounds via single-composite laminates~\cite{CM95,Mil02}; adaptive optimality open & $\sup |X_1 - X_2| = (\kappa-1)D$, $\sup X_1/X_2 = [(1+qD)/(1-qD)]^2$, $D = |t^s\prod_i \frac{t-a_i}{1-a_i t}|$ ($t=q^p, s=\lceil K/p\rceil, a_i=q(c_i)^p$); fixed-$\phi$ factor $P(\alpha,t) = \frac{1-w^2}{1-w^2 t^2}$ & Even $K$ loses nothing to 2D isotropy; odd $K$ gains factor $q$; zero adaptive gain for relative loss vs.\ strict $\phi$-adaptive gain for bandwise absolute loss; $d\ge 3$ lower bound $\frac{2}{d}(\kappa-1)q^{2\lceil K/2\rceil}$ \\
+\addlinespace[3pt]
+\textbf{Theorem~\ref{thm:hs-twins}} (\S\ref{sec:thm3}): any $d \ge 2$ (incl.\ 3D), all $\phi \in (0,1)$; isotropic, identical $S_2(r)$ & Separate HS endpoint constructions~\cite{HS62} and discrete $S_2$-matched pairs ($16.5\%$--$22.1\%$ gap)~\cite{FF20,ST21} & $\sup (X_1(\kappa) - X_2(\kappa)) = \UHS(\phi,\kappa) - \LHS(\phi,\kappa)$ with full interval $[\LHS, \UHS]$ attained in closure (finite-range) & Ideal single-scattering pair statistics $S_2(r)$ leave the entire $d$-D Hashin--Shtrikman interval open at every $\phi$ \\
+\addlinespace[3pt]
+\textbf{Theorem~\ref{thm:percolation}} (\S\ref{sec:thm4}): any $d \ge 2$, all $K \ge 1$, all $\phi \in (0,1)$; fixed isotropic geometries & Discrete $S_2$ degeneracy examples~\cite{JST10,GJT12a} and graph $k$-wise percolation~\cite{BGP12}; fixed continuum $S_1,\dots,S_K$ pair open & $\sup_{\kappa>1}\sigma_{\mathrm{eff}}^-(\kappa) \le C < \infty$ (bounded clusters) vs.\ $\sigma_{\mathrm{eff}}^+(\kappa) \ge c\kappa$ (positive unbounded-cluster density), fixed geometries & Finite-order spatial correlations cannot distinguish insulating from percolating media at any $\phi$ or $K$ \\
+\addlinespace[3pt]
+\textbf{Theorem~\ref{thm:plasmonic}} (\S\ref{sec:thm5}): $d=2$, isotropic; $\kappa = e^{i(\pi-\delta)}$ ($Q:=1/\delta$); $S_1,\dots,S_K$ + $r$ DC tests & Circular-arc bounds in complex permittivity~\cite{Ber80,KMM20}; exact correlation-plus-DC phase diameter open & $\sup |\arg X_1 - \arg X_2| = 4\arctan(\eta\Dpl)$, $\sup |X_1 - X_2| = \frac{4\eta\Dpl}{1+\eta^2\Dpl^2}$, $\Dpl = \eta^{2s}\prod_i \frac{\eta^2+a_i}{1+a_i\eta^2}$ & Each DC test contributes $\frac{2\sqrt{c_i}}{c_i+1} < 1$ to $s$; $s+r = \Omega(Q)$ in inverse loss vs.\ $K=\Theta(\sqrt{\kappa})$ in DC; non-adaptive infimum on $\theta$ bands \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Scope boundaries.} All exact-data theorems address quasistatic scalar transport with ideal noiseless ensemble correlation functions $S_1,\dots,S_K$ (ideal single-scattering pair statistics in Theorem~\ref{thm:hs-twins}, not full-wave or multiple scattering, and ideal noiseless calibration readings when $r \ge 1$) with no lower bound on feature length scale in Theorems~\ref{thm:directional}, \ref{thm:blaschke}, \ref{thm:hs-twins}, and~\ref{thm:plasmonic}. In Theorem~\ref{thm:hs-twins}, both Hashin--Shtrikman endpoints are approached in the homogenization limit (supremum/closure) with exact finite-scale $S_2$ matching along each approximating pair, not at a single finite scale separation, and the common $S_2$ varies along the approximating sequence; no claim is made for an arbitrary prescribed $S_2$ or an ordered complex interval. In Theorem~\ref{thm:percolation}, the explicit conservative parameters are proof certificates rather than practical voxel resolutions, and positive density applies to the union of unbounded conducting components without asserting uniqueness of an infinite cluster. In Theorem~\ref{thm:plasmonic}, the unit-circle path $\kappa = e^{i(\pi-\delta)}$ approaches the planar electrostatic resonance at $-1$ as $\delta \downarrow 0^+$ (not every point on the path is a material resonance); phase and chord diameters do not automatically determine the imaginary-part diameter; and convergence is pointwise in loss $\delta > 0$ rather than uniform at the singular point $\delta = 0$.
+
+\section{Mathematical Framework and Local-to-Effective Homogenization}\label{sec:framework}
+
+\subsection{Stationary Ergodic Media and the Compressed Spectral Operator}\label{subsec:spectral}
+
+Let $(\Omega, \mathcal{F}, \Prob)$ be a probability space equipped with a jointly measurable, measure-preserving, ergodic action $\{\tau_x\}_{x \in \R^d}$ of the translation group $\R^d$ ($d \ge 2$). A measurable binary field $\chi \colon \Omega \to \{0,1\}$ defines stationary realizations $\chi(x, \omega) = \chi(\tau_x \omega)$ with volume fraction $\phi = \E[\chi]$ and $j$-point spatial correlation functions
+\[
+  S_j(x_1,\dots,x_j) = \E\!\left[\prod_{m=1}^j \chi(\tau_{x_m}\omega)\right], \qquad x_1,\dots,x_j \in \R^d.
+\]
+For scalar phase conductivity $a_\kappa = 1 + (\kappa - 1)\chi$ ($\kappa > 1$) and resistivity $\rho_\kappa = a_\kappa^{-1} = 1 - (1 - \kappa^{-1})\chi$, the homogenized conductivity tensor $\Aeff(\kappa)$ is characterized by the dual variational principles~\cite{JKO94,Mil02}:
+\[
+  e \cdot \Aeff(\kappa) e = \inf_{\nabla u \in \Vpot} \E\!\left[a_\kappa |e + \nabla u|^2\right]
+  = \sup_{j \in \Vsol} \E\!\left[2 e \cdot j - \rho_\kappa |j|^2\right], \qquad e \in \R^d,
+\]
+where $\Vpot \subset L^2(\Omega)^d$ is the closed subspace of mean-zero stationary potential fields and $\Vsol = \Vpot^\perp$ is the closed subspace of stationary divergence-free fields (containing all constant vectors).
+
+Let $P \colon L^2(\Omega)^d \to \Vsol$ denote orthogonal projection onto constants plus mean-zero solenoidal fields, and define the bounded self-adjoint compression $S = P\chi P$ on $\Vsol$, which satisfies $0 \le S \le I$. Since the optimizing electric field $E = e + \nabla u$ and current $j = a_\kappa E$ satisfy $j = Pj$ and $P(\rho_\kappa j) = PE = e$, we have $(I - (1-\kappa^{-1})S)j = e$ on $\Vsol$. By the spectral theorem applied to $S$ at any unit vector $e \in S^{d-1}$, there is a unique Borel probability measure $\mu_e$ on $[0,1]$ such that
+\begin{equation}\label{eq:spectral}
+  e \cdot \Aeff(\kappa) e = \langle e, (I - (1-\kappa^{-1})S)^{-1} e \rangle = \int_0^1 F_\kappa(p)\, d\mu_e(p),
+  \qquad F_\kappa(p) = \frac{1}{1 - (1 - \kappa^{-1})p}.
+\end{equation}
+Because $0 \le S \le I$, equation~\eqref{eq:spectral} extends holomorphically to the cut complex plane $\kappa \in \C \setminus (-\infty, 0]$.
+
+\begin{lemma}[Spatial $K$-point equality fixes $K$ spectral moments without regularity assumptions]\label{lem:moments}
+If two stationary ergodic binary fields $\chi^{(1)}, \chi^{(2)}$ on $\R^d$ satisfy $S_j^{(1)} = S_j^{(2)}$ identically for all $1 \le j \le K$, then for every unit vector $e \in S^{d-1}$ their spectral measures satisfy $\int_0^1 p^j\, d\mu_e^{(1)}(p) = \int_0^1 p^j\, d\mu_e^{(2)}(p)$ for all $0 \le j \le K$. (This classical moment-correlation dependence~\cite[Ch.~15]{Mil02} is proved below for general measurable ergodic fields without mixing, decay, or interfacial regularity assumptions.)
+\end{lemma}
+
+\begin{proof}
+On mean-zero fields, the gradient projection $I - P$ acts in Fourier space via the matrix multiplier $\xi\xi^\top/|\xi|^2 = \int_0^\infty \xi\xi^\top e^{-t|\xi|^2}\, dt$. Fix $0 < a < b < \infty$ and set $P_{a,b} = I - \mathcal{G}_{a,b}$, where $\mathcal{G}_{a,b}$ is spatial convolution through $\{\tau_x\}$ against the integrable matrix kernel
+\[
+  G_{a,b}(x) = -\nabla^2 \int_a^b (4\pi t)^{-d/2} e^{-|x|^2/(4t)}\, dt \in L^1(\R^d)^{d\times d}.
+\]
+Its Fourier multiplier is $\xi\xi^\top \int_a^b e^{-t|\xi|^2}\, dt$. That symbol vanishes at $\xi = 0$ and has operator norm at most $1$ everywhere. Hence $P_{a,b}$ fixes constant vectors and obeys $\|P_{a,b}\| \le 1$ uniformly in $(a,b)$. By the spectral theorem for translation groups, $P_{a,b} \to P$ strongly on $L^2(\Omega)^d$ as $a \downarrow 0$ and $b \uparrow \infty$; no mixing, smoothness, or interfacial regularity is needed.
+
+Now let $S_{a,b} = P_{a,b}\chi P_{a,b}$. Both $\|S_{a,b}\| \le 1$ and $\|S\| \le 1$ hold uniformly, so telescoping the $j$-fold product for fixed $j \le K$ gives $\langle e, S_{a,b}^j e \rangle \to \langle e, S^j e \rangle$ for each medium separately. Expand $S_{a,b}^j e$ as a linear combination of convolutions against $G_{a,b} \in L^1(\R^d)^{d\times d}$. By stationarity and Fubini's theorem, $\langle e, S_{a,b}^j e \rangle$ reduces to an integral involving only $S_1,\dots,S_j$ (including coinciding spatial points). Therefore $\langle e, (S_{a,b}^{(1)})^j e \rangle = \langle e, (S_{a,b}^{(2)})^j e \rangle$ for all $0 < a < b < \infty$. Sending $a \downarrow 0$ and $b \uparrow \infty$ finishes the proof.
+\end{proof}
+
+\subsection{Local-to-Effective Homogenization Lemma and Dead-Leaves Mosaics}\label{subsec:hconv}
+
+To build genuinely \emph{statistically isotropic, finite-range dependent} composites in any dimension $d \ge 2$, we need to pass to fine inner scales without assuming an unproved interchange with the infinite-volume limit. The next lemma justifies that passage.
+
+\begin{lemma}[Local-to-effective $H$-convergence in all $d \ge 2$]\label{lem:hconv}
+Let $\{A_\varepsilon\}_{\varepsilon > 0}$ and $A_0$ be coupled, stationary, ergodic, symmetric measurable tensor fields on $\R^d$ satisfying uniform ellipticity $0 < \lambda I \le A_\varepsilon, A_0 \le \Lambda I$. Suppose that as $\varepsilon \downarrow 0$, $A_\varepsilon$ $H$-converges almost surely (or in probability) to $A_0$ on every bounded open cube $Q_L = (0, L)^d$. Then the deterministic homogenized tensors satisfy $\Aeff(A_\varepsilon) \to \Aeff(A_0)$.
+\end{lemma}
+
+\begin{proof}
+Fix $L > 0$ and $\xi \in \R^d$. Define the minimum Dirichlet energy and minimum Neumann complementary energy on $Q_L$:
+\begin{align*}
+  \mathcal{E}_L^{\mathrm{D}}(A; \xi) &= \frac{1}{L^d} \inf_{u \in H_0^1(Q_L)} \int_{Q_L} (\xi + \nabla u)\cdot A (\xi + \nabla u)\, dx, \\
+  \mathcal{E}_L^{\mathrm{N}}(A; \xi) &= \frac{1}{L^d} \inf_{\substack{j \in L^2(Q_L)^d,\; \divop j = 0 \\ j\cdot\nu = \xi\cdot\nu \text{ weakly on }\partial Q_L}} \int_{Q_L} j\cdot A^{-1} j\, dx.
+\end{align*}
+Tile the large cube $(0, mL)^d$ with integer translates of $Q_L$. On each tile we glue either the affine-boundary minimizers (whose traces match continuously across faces) or the weak-normal-trace divergence-free minimizers (producing a globally divergence-free $L^2$ test field). Take expectations first and then let $m \to \infty$, which avoids needing ergodicity under any lattice subgroup. Stationarity and ergodicity give the two-sided box bounds for every $L > 0$:
+\begin{equation}\label{eq:box-bounds}
+  \xi \cdot \Aeff(A)\xi \le \E[\mathcal{E}_L^{\mathrm{D}}(A; \xi)], \qquad
+  \xi \cdot \Aeff(A)^{-1}\xi \le \E[\mathcal{E}_L^{\mathrm{N}}(A; \xi)].
+\end{equation}
+
+Suppose first that $A_\varepsilon \xrightarrow{H} A_0$ almost surely on $Q_L$. In that case the Dirichlet minimizers $u_\varepsilon \in H_0^1(Q_L)$ converge weakly in $H_0^1(Q_L)$ to $u_0$, and the corresponding fluxes $A_\varepsilon(\xi + \nabla u_\varepsilon)$ converge weakly in $L^2(Q_L)^d$ to $A_0(\xi + \nabla u_0)$. Testing against $\xi$ and integrating by parts immediately gives $\mathcal{E}_L^{\mathrm{D}}(A_\varepsilon; \xi) \to \mathcal{E}_L^{\mathrm{D}}(A_0; \xi)$ almost surely.
+
+Turning to the complementary energy, let $v_\varepsilon \in H^1(Q_L)$ be the unique mean-zero weak solution of $-\divop(A_\varepsilon \nabla v_\varepsilon) = 0$ in $Q_L$ subject to the Neumann condition $A_\varepsilon\nabla v_\varepsilon\cdot\nu = \xi\cdot\nu$ on $\partial Q_L$, so that $\mathcal{E}_L^{\mathrm{N}}(A_\varepsilon; \xi) = L^{-d}\int_{\partial Q_L} (\xi\cdot\nu) v_\varepsilon\, d\mathcal{H}^{d-1}$. Uniform ellipticity together with Poincar\'e's inequality keeps $\{v_\varepsilon\}$ bounded in $H^1(Q_L)$. Whenever a subsequence converges weakly ($v_\varepsilon \rightharpoonup v_0$), the locality of $H$-convergence due to Murat and Tartar~\cite{FM86,Tar85} implies $A_\varepsilon\nabla v_\varepsilon \rightharpoonup A_0\nabla v_0$, and compactness of the trace operator yields $\mathcal{E}_L^{\mathrm{N}}(A_\varepsilon; \xi) \to \mathcal{E}_L^{\mathrm{N}}(A_0; \xi)$ almost surely. Because both box energies are bounded above by $\max(\Lambda, \lambda^{-1})|\xi|^2$, we may pass to the limit under the expectation via dominated convergence. Together with~\eqref{eq:box-bounds}, this shows that
+\[
+  \limsup_{\varepsilon\downarrow 0} \xi\cdot\Aeff(A_\varepsilon)\xi \le \E[\mathcal{E}_L^{\mathrm{D}}(A_0; \xi)], \qquad
+  \limsup_{\varepsilon\downarrow 0} \xi\cdot\Aeff(A_\varepsilon)^{-1}\xi \le \E[\mathcal{E}_L^{\mathrm{N}}(A_0; \xi)].
+\]
+Finally, keep $A_0$ fixed and let $L \to \infty$. Classical ergodic subadditive homogenization~\cite{JKO94} sends $\E[\mathcal{E}_L^{\mathrm{D}}(A_0; \xi)] \to \xi\cdot\Aeff(A_0)\xi$ and $\E[\mathcal{E}_L^{\mathrm{N}}(A_0; \xi)] \to \xi\cdot\Aeff(A_0)^{-1}\xi$. For any cluster point $A_*$ of $\Aeff(A_\varepsilon)$ in the compact Loewner interval $[\lambda I, \Lambda I]$, we therefore have both $A_* \le \Aeff(A_0)$ and $A_*^{-1} \le \Aeff(A_0)^{-1}$. Since matrix inversion reverses the Loewner order, $A_*$ must equal $\Aeff(A_0)$. Convergence in probability then follows from the standard subsequence principle.
+\end{proof}
+
+In Sections~\ref{sec:thm1}--\ref{sec:thm3}, we get isotropy and finite dependence range $\le 2R$ (scaled to $R = 1$) from Poisson dead-leaves mosaics~\cite{Jeu97,Mat68,Pen18}. Let $\Pi$ be a stationary space-time Poisson process of unit balls $B_1(c_m)$ with centers $c_m \in \R^d$ and arrival times $t_m \in (-\infty, 0]$ at constant positive intensity. Assign each point $x \in \R^d$ to the last ball arriving that contains $x$; on any finite point set, ties happen with probability zero. Cover a compact cube $Q_L$ by finitely many balls of radius $1/4$. Almost surely, each small ball receives a recent center, after which only finitely many balls intersect $Q_L$. The visible grain walls inside $Q_L$ form a finite union of spherical patches of measure zero.
+
+Give each arriving ball an independent copy of an inner stationary binary field shrunk by $\varepsilon > 0$. Rotate it by an independent Haar matrix $O_m \in O(d)$ in the isotropic case, or leave $O_m = I_d$ in the directional case. This produces a stationary, ergodic field (and isotropic when $O_m$ is Haar). Two regions separated by distance $> 2$ see disjoint parts of $\Pi$, so they are independent. Fix the mosaic and rotations, and take any $j \le K$ query points. They split across winning grains, with independent inner copies in distinct grains. Thus exact $K$-point equality of the inner fields passes straight to the mosaic at every finite scale. Inside each of the finitely many grains hitting $Q_L$, homogenization holds almost surely. Locality of $H$-convergence across the measure-zero boundary union gives $A_\varepsilon \xrightarrow{H} A_0$ almost surely on $Q_L$ (where $A_0$ denotes the rotated grain-tensor mosaic), which feeds directly into Lemma~\ref{lem:hconv}.
+
+\section{Theorem 1: Exact Directional \texorpdfstring{$K$}{K}-Point Diameter and Paired Spectral Closure}\label{sec:thm1}
+
+\begin{theorem}[Exact directional diameter and universal paired spectral closure in all $d \ge 2$]\label{thm:directional}
+Fix $d \ge 2$, $K \ge 1$, and contrast $\kappa > 1$, and set $q = (\sqrt{\kappa}-1)/(\sqrt{\kappa}+1)$. Over all pairs of stationary ergodic scalar two-phase conductors on $\R^d$ with phase conductivities $1$ and $\kappa$ whose spatial correlation functions $S_1,\dots,S_K$ coincide at every spatial configuration:
+\begin{enumerate}
+\item For every unit direction $e \in S^{d-1}$,
+\begin{equation}\label{eq:thm1}
+  \sup \left|e\cdot\bigl(\Aeff^{(1)}(\kappa) - \Aeff^{(2)}(\kappa)\bigr) e\right|
+  = \sup \left\|\Aeff^{(1)}(\kappa) - \Aeff^{(2)}(\kappa)\right\|_{\mathrm{op}}
+  = (\kappa - 1) q^K,
+\end{equation}
+where the supremum ranges over all eligible pairs (including all common volume fractions). The sharp minimax worst-case error of any scalar predictor from $(S_1,\dots,S_K)$ is $\frac{1}{2}(\kappa - 1)q^K$.
+\item \emph{(Universal paired spectral closure.)} The weak-$^*$ closure of pairs of admissible directional spectral measures $(\mu_e^{(1)}, \mu_e^{(2)})$ arising from pairs of stationary ergodic binary media sharing all $S_1,\dots,S_K$ equals the full set of pairs of Borel probability measures on $[0,1]$ sharing their first $K$ moments $\int_0^1 p^j\, d\mu^{(1)} = \int_0^1 p^j\, d\mu^{(2)}$ ($1 \le j \le K$).
+\item Both~(1) and~(2) remain unchanged when restricted to fields of any prescribed positive upper bound on dependence range.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Upper bound.} By Lemma~\ref{lem:moments}, any two eligible media share the first $K$ moments of their directional spectral measures $\mu_e^{(1)}, \mu_e^{(2)}$ on $[0,1]$. Hence for any polynomial $P$ of degree at most $K$,
+\[
+  \left|e\cdot(\Aeff^{(1)} - \Aeff^{(2)})e\right|
+  = \left|\int_0^1 (F_\kappa(p) - P(p))\, d(\mu_e^{(1)} - \mu_e^{(2)})(p)\right|
+  \le 2\|F_\kappa - P\|_{C([0,1])}.
+\]
+Under the affine map $u = 1 - (1 - \kappa^{-1})p \in [\kappa^{-1}, 1]$, $F_\kappa(p) = u^{-1}$. By the classical Chebyshev best uniform polynomial approximation to $u^{-1}$ on $[\kappa^{-1}, 1]$ (Kraus, Vassilevski, and Zikatanov~\cite[Theorem~2.1]{KVZ12}), the minimal uniform error of degree $K$ is
+\[
+  E_K = \inf_{\deg P \le K} \|F_\kappa - P\|_{C([0,1])} = \frac{\kappa - 1}{2} q^K, \qquad q = \frac{\sqrt{\kappa}-1}{\sqrt{\kappa}+1}.
+\]
+Doubling $E_K$ gives the directional diameter $(\kappa - 1)q^K$. Since $\Aeff^{(1)} - \Aeff^{(2)}$ is symmetric, the operator-norm diameter is also $(\kappa - 1)q^K$. Predicting the midpoint of the fiber infimum and supremum gives minimax error $\frac{1}{2}(\kappa - 1)q^K$, whether the fiber is closed or not. Setting $p = 1, r = 0$ in Theorem~\ref{thm:blaschke} recovers~\eqref{eq:thm1} as well.
+
+Now prove the lower bound and spectral closure. Take two Borel probability measures $(\mu_+, \mu_-)$ on $[0, 1]$ with the same first $K$ moments, and rotate coordinates so $e = e_1$. Split the $x_2$-axis into unit bands $[m + U_2, m + 1 + U_2)$ shifted by $U_2 \sim \mathrm{Unif}[0, 1)$. Inside each band $m \in \Z$, draw independently a weight $p_m \sim \mu_\pm$, a horizontal phase $U_{1,m} \sim \mathrm{Unif}[0, \delta)$ ($0 < \delta < 1/2$), and $N$ i.i.d.\ $\mathrm{Bernoulli}(p_m)$ bits $\xi_{m,0},\dots,\xi_{m,N-1}$. On band $m$, put $\chi(x) = \xi_{m,r}$ when $(x_1 - U_{1,m})/\delta \bmod 1 \in [r/N, (r+1)/N)$, and extend $\chi$ constantly along $x_3,\dots,x_d$.
+
+Fix $U_2$. Integer $x_2$-shifts act as an i.i.d.\ Bernoulli shift on band marks, so they are ergodic. Fractional $x_2$-shifts kill any $U_2$-dependent invariant events. Horizontal shifts preserve the independent phases $U_{1,m}$, and shifts along $x_3,\dots,x_d$ leave $\chi$ fixed. Hence the field is stationary and ergodic on $\R^d$. Given $(U_2, \{U_{1,m}\})$, any $j \le K$ query points fall into some bands; points in band $m$ hitting $r_m \le j \le K$ distinct strips all equal $1$ with probability $\int_0^1 p^{r_m}\, d\mu_\pm(p)$, which does not depend on the sign $\pm$. Multiplying across occupied bands gives exact equality of $S_1,\dots,S_K$ at every configuration and every finite $(\delta, N)$.
+
+Put $\hat{p}_m = N^{-1}\sum_{r=0}^{N-1} \xi_{m,r}$. The test current $j(x) = F_\kappa(\hat{p}_m) e_1$ is constant in $x_1$ inside each band and jumps only tangentially across band walls, so it is stationary and divergence-free. Plugging $j$ into the dual variational principle gives
+\[
+  e_1\cdot\Aeff e_1 \ge \E\!\left[2 F_\kappa(\hat{p}_m) - \rho_\kappa F_\kappa(\hat{p}_m)^2\right] = \E[F_\kappa(\hat{p}_m)],
+\]
+because the period average of $\rho_\kappa$ in band $m$ is $1 - (1 - \kappa^{-1})\hat{p}_m = F_\kappa(\hat{p}_m)^{-1}$.
+
+For the upper bound, let $w_m(x_1)$ be the $\delta$-periodic mean-zero antiderivative of $\rho_\kappa(x_1) F_\kappa(\hat{p}_m) - 1$ in band $m$, obeying $\|w_m\|_\infty \le C_\kappa \delta$ uniformly in $N$. Choose a smooth cutoff $\zeta_\delta \colon [0, 1] \to [0, 1]$ vanishing at $\{0, 1\}$, equal to $1$ on $[\delta, 1 - \delta]$, with $|\zeta_\delta'| \le 2/\delta$. Then $u(x) = \zeta_\delta(x_2 - m - U_2) w_m(x_1)$ is stationary with $|\nabla u| \le C_\kappa'$ uniformly in $(\delta, N)$. On $\{\zeta_\delta = 1\}$ (volume fraction $1 - 2\delta$), $e_1 + \nabla u = \rho_\kappa F_\kappa(\hat{p}_m) e_1$ and $a_\kappa |e_1 + \nabla u|^2 = \rho_\kappa F_\kappa(\hat{p}_m)^2$ has horizontal average $F_\kappa(\hat{p}_m)$. The two boundary collars of combined thickness $2\delta$ contribute $O_\kappa(\delta)$ uniformly in $N$, giving
+\begin{equation}\label{eq:sandwich}
+  \E[F_\kappa(\hat{p}_m)] \le e_1\cdot\Aeff(\kappa) e_1 \le \E[F_\kappa(\hat{p}_m)] + C_\kappa \delta.
+\end{equation}
+
+Because $F_\kappa$ is smooth on $[0, 1]$ and $\E[(\hat{p}_m - p_m)^2 \mid p_m] = p_m(1 - p_m)/N \le (4N)^{-1}$, sending $\delta \downarrow 0$ and $N \to \infty$ drives $e_1\cdot\Aeff(\kappa) e_1 \to \int_0^1 F_\kappa(p)\, d\mu_\pm(p)$ uniformly on compact subsets of $(0, \infty)$. Weak compactness on $[0, 1]$ and uniqueness of the Stieltjes transform on $(0, \infty)$ force the directional spectral measures to converge weakly to $\mu_\pm$. This proves~(2).
+
+To check sharpness in~(1), take the $K + 2$ alternating equioscillation nodes $x_0 < \dots < x_{K+1}$ of $F_\kappa - P^*$ in $[0, 1]$, where $|F_\kappa(x_i) - P^*(x_i)| = E_K$. Put $w_i = c\prod_{j \ne i}(x_i - x_j)^{-1}$, choosing $c \in \{\pm 1\}$ so that $\sum_i w_i F_\kappa(x_i) > 0$. These alternating weights kill all polynomials of degree $\le K$, so their positive and negative parts share equal total mass. Normalizing each part yields probability measures $\mu_+, \mu_-$ that match moments $1,\dots,K$ and satisfy $\int F_\kappa\, d(\mu_+ - \mu_-) = 2 E_K = (\kappa - 1)q^K$.
+
+Place shrunk copies of these band fields (with fixed orientation $O_m \equiv I_d$) inside a Poisson dead-leaves ball mosaic of radius $R > 0$. The dependence range is at most $2R$, and $S_1,\dots,S_K$ still match at every finite scale. Letting $\varepsilon \downarrow 0$ by Lemma~\ref{lem:hconv} before sending $\delta \downarrow 0$ and $N \to \infty$ gives the same limit.
+\end{proof}
+
+\section{Theorem 2: Unified Calibration Blaschke Laws, Isotropy Parity, and Adaptive vs.\ Non-Adaptive Design}\label{sec:thm2}
+
+\subsection{Unified Schur--Herglotz Parameterization}\label{subsec:schur}
+
+Write $X(\kappa)$ for either the directional conductivity $e\cdot\Aeff(\kappa)e$ in $d \ge 2$ ($p = 1$) or the scalar conductivity of a statistically isotropic planar composite in $d = 2$ ($p = 2$). Relabel the spectral variable in~\eqref{eq:spectral} as $\lambda \in [0, 1]$, put $x = 2\lambda - 1 \in [-1, 1]$, and map $\kappa$ to $q = (\sqrt{\kappa} - 1)/(\sqrt{\kappa} + 1) \in \D$ with $\Re\sqrt{\kappa} > 0$. This map sends $\C\setminus(-\infty, 0]$ bijectively onto $\D$ and sends $\kappa \mapsto \kappa^{-1}$ to $q \mapsto -q$. In these coordinates,~\eqref{eq:spectral} becomes
+\begin{equation}\label{eq:herglotz}
+  H(q) := \frac{X(\kappa)}{\sqrt{\kappa}}
+  = \int_0^1 \frac{1 - q^2}{1 - 2qx + q^2}\, d\mu(\lambda)
+  = \int_0^1 \frac{1}{2}\!\left(\frac{1 + q\zeta}{1 - q\zeta} + \frac{1 + q\bar{\zeta}}{1 - q\bar{\zeta}}\right) d\mu(\lambda),
+\end{equation}
+where $\zeta \in \partial\D$ obeys $\Re\zeta = x = 2\lambda - 1$. Hence $H$ is holomorphic on $\D$ with $\Re H > 0$, $H(0) = 1$, and $H(\bar{q}) = \overline{H(q)}$; every such function arises from a unique probability measure $\mu$ on $[0, 1]$. Expanding $(1 - q^2)/(1 - 2qx + q^2) = 1 + 2\sum_{j=1}^\infty T_j(x) q^j$ shows that matching the first $K$ moments of $\mu$ is the same as matching the Taylor series of $H(q)$ at $0$ through $q^K$.
+
+Its Cayley transform $G(q) := (H(q) - 1)/(H(q) + 1)$ maps $\{\Re H > 0\}$ conformally onto $\D$ with $G(0) = 0$ and $G(\bar{q}) = \overline{G(q)}$, so $G(q)/q$ is a real Schur function on $\D$. In a planar isotropic medium ($p = 2$), a $\pi/2$ field-current rotation enforces Keller--Dykhne duality $X(\kappa) X(\kappa^{-1}) = 1$~\cite{Dyk71,Kel64,Mil02,Shv83}, which becomes $H(-q) = H(q)^{-1}$; hence $G(q)$ is odd and $G(q)/q$ is even. Setting $t = q^p$ ($p \in \{1, 2\}$) covers both cases at once:
+\begin{equation}\label{eq:schur}
+  \frac{H(q) - 1}{H(q) + 1} = q h(q^p), \qquad X(\kappa) = \sqrt{\kappa}\,\frac{1 + q h(q^p)}{1 - q h(q^p)},
+\end{equation}
+for a real Schur function $h \colon \D \to \overline{\D}$ ($h(\bar{t}) = \overline{h(t)}$) with $h(0) = 2\phi - 1$. Matching $S_1,\dots,S_K$ fixes $G(q)$ through $q^K$, i.e.\ $h_1(t) - h_2(t) = O(t^s)$ with $s = \lceil K/p \rceil$. Matching a calibration conductivity at $c_i > 1$ becomes $h_1(a_i) = h_2(a_i)$ at $a_i = q(c_i)^p \in (0, 1)$.
+
+\subsection{Unified Exact Calibration Diameters and Paired Response Closure}\label{subsec:blaschke}
+
+\begin{theorem}[Unified exact finite-range calibration diameters and paired response closure]\label{thm:blaschke}
+Fix $K \ge 1$, $r \ge 0$, distinct calibration contrasts $c_1,\dots,c_r > 1$, test contrast $\kappa > 1$, and any positive dependence-range bound $\rho > 0$. Take either $(p = 1)$ directional conductivity $X(\kappa) = e\cdot\Aeff(\kappa)e$ in any dimension $d \ge 2$, or $(p = 2)$ scalar conductivity $X(\kappa)$ of statistically isotropic planar media ($d = 2$). Set $q = (\sqrt{\kappa}-1)/(\sqrt{\kappa}+1)$, $t = q^p$, $s = \lceil K/p \rceil$, $a_i = q(c_i)^p$, and
+\[
+  b_a(t) = t^s \prod_{i=1}^r \frac{t - a_i}{1 - a_i t}, \qquad D = |b_a(t)|.
+\]
+Over all pairs of stationary ergodic binary fields in the chosen class of dependence range $\le \rho$ sharing identical spatial correlation functions $S_1,\dots,S_K$ at every configuration and identical exact conductivities $X_1(c_i) = X_2(c_i)$ at $c_1,\dots,c_r$ (allowing the common observations to vary):
+\begin{enumerate}
+\item \emph{(Exact absolute and multiplicative diameters.)}
+\begin{equation}\label{eq:thm2}
+  \sup |X_1(\kappa) - X_2(\kappa)| = (\kappa - 1) D, \qquad
+  \sup \frac{X_1(\kappa)}{X_2(\kappa)} = \left(\frac{1 + qD}{1 - qD}\right)^2.
+\end{equation}
+The sharp minimax absolute error is $\frac{1}{2}(\kappa - 1)D$, and under relative loss $|\hat{X}/X - 1|$ the sharp minimax error is $2qD/(1 + q^2 D^2)$.
+\item \emph{(Even/odd isotropy parity and 2D Hashin--Shtrikman recovery.)} When $p = 2$ and $r = 0$, planar isotropy and finite range lose nothing against the directional bound $(\kappa - 1)q^K$ for even $K$, while odd $K$ gains one factor $q$ (Figure~\ref{fig:kpoint-hs}(a)). For $p = 2, K \in \{1, 2\}, r = 0$ and any fixed $\phi \in (0, 1)$, let $\alpha = 2\phi - 1$. The extremal Schur functions $h_\pm(t) = (\alpha \pm t)/(1 \pm \alpha t)$ recover the exact two-dimensional Hashin--Shtrikman endpoints; the absolute gap peaks at $(\kappa - 1)q^2$ when $\phi_* = \sqrt{\kappa}/(\sqrt{\kappa}+1)$, and the ratio peaks at $[(1+q^3)/(1-q^3)]^2$ at $\phi = 1/2$.
+\item \emph{(Exact paired response closure.)} For $r = 0$ and either $p \in \{1, 2\}$, take the locally uniform closure on $\C\setminus(-\infty, 0]$ of pairs $(X_1, X_2)$ realized by finite-range binary media in the chosen class sharing all $S_1,\dots,S_K$. This closure consists of all pairs of representations~\eqref{eq:schur} whose real Schur functions $h_1, h_2$ match in their first $s$ Taylor coefficients at $0$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+We begin with the Schwarz--Pick upper bounds. Suppose $f, g \colon \D \to \overline{\D}$ are two real Schur functions that agree to order at least $s$ at $0$ and coincide at $a_1,\dots,a_r$. If either function reduces to a constant $\pm 1$, agreement at the origin forces $f \equiv g$ by the maximum modulus principle. Otherwise both map $\D$ strictly into $\D$. Because $\atanh$ sends $\D$ conformally onto the horizontal strip $\{z \in \C : |\Im z| < \pi/4\}$, the average difference $\frac{1}{2}(\atanh f - \atanh g)$ remains in the same strip. The holomorphic function
+\[
+  W(z) := \tanh\!\left(\frac{\atanh f(z) - \atanh g(z)}{2}\right)
+\]
+therefore satisfies $|W(z)| < 1$ on $\D$, vanishes to order at least $s$ at $0$, and vanishes at every node $a_1,\dots,a_r$. Factoring out the Blaschke product $b_a(z)$ and invoking the Schwarz lemma yields $|W(z)| \le |b_a(z)|$ throughout $\D$. Restricting to real $t \in (-1, 1)$ gives
+\begin{equation}\label{eq:schwarz-pick}
+  |\atanh f(t) - \atanh g(t)| \le 2\atanh |b_a(t)|, \qquad |f(t) - g(t)| \le 2|b_a(t)|,
+\end{equation}
+where the second inequality follows because $\tanh'(u) = \sech^2 u$ is even and strictly decreasing in $|u|$.
+
+To get the absolute bound in~\eqref{eq:thm2} for fixed $q \in (0, 1)$, apply~\eqref{eq:schwarz-pick} to the shifted pair $f(z) = \frac{h_1(z) - q}{1 - q h_1(z)}$ and $g(z) = \frac{h_2(z) - q}{1 - q h_2(z)}$, which keeps all interpolation nodes and orders intact. At $t = q^p$,~\eqref{eq:schur} becomes
+\[
+  X_j(\kappa) = \sqrt{\kappa}\,\frac{1 + q h_j(t)}{1 - q h_j(t)} = \sqrt{\kappa}\,\frac{1 + q^2 + 2q\frac{h_j(t)-q}{1 - q h_j(t)}}{1 - q^2}.
+\]
+Hence $|X_1(\kappa) - X_2(\kappa)| = \frac{2q\sqrt{\kappa}}{1 - q^2}|f(t) - g(t)| \le \frac{4q\sqrt{\kappa}}{1 - q^2}D = (\kappa - 1)D$. Equality holds at $f = b_a$, $g = -b_a$, which gives $h_\pm = (q \pm b_a)/(1 \pm q b_a)$.
+
+For the multiplicative bound in~\eqref{eq:thm2}, apply~\eqref{eq:schwarz-pick} straight to $h_1$ and $h_2$. Let $u_j = \atanh h_j(t)$, so $|u_1 - u_2| \le 2\atanh D$. By~\eqref{eq:schur}, $\frac{1}{2}\log(X_j(\kappa)/\sqrt{\kappa}) = \atanh(q\tanh u_j)$. Its derivative in $u$ is $\frac{q}{1 + (1 - q^2)\sinh^2 u}$, which is even and decreases in $|u|$ for $0 < q < 1$. The peak log-ratio occurs at $u_\pm = \pm\atanh D$ ($h_\pm = \pm b_a$), giving $X_1/X_2 \le [(1 + qD)/(1 - qD)]^2$. The harmonic mean gives minimax relative error $2qD/(1 + q^2 D^2)$. Both extremal pairs have the form $h_\pm = (\alpha \pm b_a)/(1 \pm \alpha b_a)$ ($\alpha = q$ for absolute loss, $\alpha = 0$ for relative loss), matching optimal recovery in $H^\infty$~\cite{DMR87}. At $s = 1$ with fixed $\phi \in (0, 1)$, Schwarz--Pick at $0$ with $h(0) = \alpha = 2\phi - 1$ yields $(\alpha - t)/(1 - \alpha t) \le h(t) \le (\alpha + t)/(1 + \alpha t)$, which gives the planar Hashin--Shtrikman endpoints through~\eqref{eq:schur}.
+
+The sharp predictor can be evaluated directly without reconstructing any geometry. Read off the first $s$ Taylor coefficients of $h$ at $0$ and the values at $a_1,\dots,a_r$. Each condition $h(a) = w$ peels off via $h_{\mathrm{next}}(z) = \frac{h(z) - w}{1 - w h(z)}\frac{1 - az}{z - a}$: peel $a = 0$ $s$ times, then peel $a_1,\dots,a_r$ in turn. If $|w| = 1$ occurs at any step, $h$ is fixed from there onward; otherwise $h_{\mathrm{next}}$ remains a Schur function by the Schwarz lemma. Running $\pm 1$ back through the inverse chain gives the sharp conductivity interval at $\kappa$, whose midpoint (or harmonic mean) achieves the minimax bound.
+
+Next consider physical realization for $r = 0$ and paired closure. Any real Schur function $h$ defines through~\eqref{eq:herglotz}--\eqref{eq:schur} a unique probability measure $\mu$ on $[0, 1]$ whose $F_\kappa$-integral equals $X(\kappa)$. (Unlike Milton's single-composite hierarchical laminates~\cite{Mil02}, the band-strip field couples two media on one shared geometry.) Build the band-strip field of Theorem~\ref{thm:directional} from $\mu$. For $p = 1$ in any $d \ge 2$, placing shrunk copies at fixed orientation $O_m \equiv I_d$ inside dead-leaves balls of radius $\rho/2$ yields a constant limiting grain tensor whose $(1,1)$ entry approaches $X(\kappa)$ by~\eqref{eq:sandwich} and Lemma~\ref{lem:hconv}. For $p = 2$ in $d = 2$, reflection symmetry keeps the homogenized band-strip tensor diagonal, and planar duality at $\kappa^{-1}$ gives its $(2,2)$ entry as $1/\Aeff{}_{,11}(\kappa^{-1}) \to 1/X(\kappa^{-1}) = X(\kappa)$, so the limiting grain tensor is already $X(\kappa) I_2$. Independent Haar-rotated copies in dead-leaves disks of radius $\rho/2$ then give isotropy, range $\le \rho$, exact $K$-point equality at every finite $(\delta, N, \varepsilon)$, and homogenized limit $X(\kappa) I_2$ by Lemma~\ref{lem:hconv}. Equicontinuity and Montel's theorem lift pointwise convergence to locally uniform convergence on $\C\setminus(-\infty, 0]$, proving~(3).
+
+When $r \ge 1$, exact finite-scale calibration follows from a uniform coupling and Brouwer's fixed-point theorem. Fix $I = [A, B] \subset (0, 1)$ ($A < B$) holding all nodes $a \in I^r$ (collisions allowed), a center $\alpha \in (-1, 1)$, and $\tau \in (0, 1)$. On $U_R = \{u \in \R^r : \|u\|_1 \le R\}$ with $R = (1 - \tau)/2$, define for $\sigma \in \{+, -\}$:
+\begin{equation}\label{eq:compact-family}
+  v_{\sigma,a,u}(t) = \sigma\tau b_a(t) + t^s \sum_{j=0}^{r-1} u_j t^j, \qquad
+  h_{\sigma,a,u}(t) = \frac{\alpha + v_{\sigma,a,u}(t)}{1 + \alpha v_{\sigma,a,u}(t)}.
+\end{equation}
+All members of this compact family agree in Taylor coefficients below $t^s$, so at any shared finite scale $(\delta, N, \varepsilon)$ they have identical $K$-point correlations for all $(\sigma, a, u)$. Setting $\rho_0 = (1+\tau)/2$, $M = (|\alpha|+\rho_0)/(1+|\alpha|\rho_0) < 1$, and $m = (1-M)/(1+M) > 0$ gives $|v| \le \rho_0$ and $|h| \le M$ on $\overline{\D}$. The rational Herglotz density relative to uniform measure on $\partial\D$,
+\[
+  f_{\sigma,a,u}(\theta) = \Re\frac{1 + e^{i\theta} h_{\sigma,a,u}(e^{ip\theta})}{1 - e^{i\theta} h_{\sigma,a,u}(e^{ip\theta})},
+\]
+integrates to $1$, has no singular part, and satisfies $m \le f_{\sigma,a,u}(\theta) \le m^{-1}$.
+
+Take two pairs $(a, u)$ and $(a', u')$ with the same $(\sigma, \alpha)$, and set $d_1 = \|u - u'\|_1 + \|a - a'\|_1$. On $\overline{\D}$, each Blaschke factor has modulus at most $1$ and derivative in $a_i$ at most $2/(1 - B)^2$. Telescoping yields
+\[
+  \|f_{\sigma,a,u} - f_{\sigma,a',u'}\|_\infty \le L_f d_1, \qquad
+  L_f = \frac{2}{(1 - M)^2}\frac{1 - \alpha^2}{(1 - |\alpha|\rho_0)^2}\max\!\left\{1, \frac{2\tau}{(1 - B)^2}\right\}.
+\]
+Couple the angular densities maximally: put mass $\min(f_{\sigma,a,u}, f_{\sigma,a',u'})$ on the diagonal and sample the rest independently. At any angle $\theta$, the two draws differ with probability at most $\min(1, L_f d_1 / m)$. Push forward via $\lambda = (1 + \cos\theta)/2$ on shared dead-leaves balls, rotations, offsets, and strip uniforms. Conditional on the full latent data of the first medium, any point changes phase with probability at most $L_f d_1 / m$ (and symmetrically with roles reversed), uniformly in $(\delta, N, \varepsilon)$ and $L$.
+
+For real $\kappa > 0$, let $\lambda_0 = \min(1, \kappa)$ and $\Lambda_0 = \max(1, \kappa)$. Unit affine loading gives $\int_{Q_L} |\nabla U|^2 \le L^d \Lambda_0/\lambda_0$. Testing each medium's Dirichlet energy against the other's minimizer yields
+\[
+  |X_{\mathrm{phys}}(\kappa; \sigma, a, u) - X_{\mathrm{phys}}(\kappa; \sigma, a', u')| \le L_X d_1, \qquad
+  L_X = (\Lambda_0 - \lambda_0)\frac{\Lambda_0}{\lambda_0}\frac{L_f}{m},
+\]
+independently of scale. Taking a diagonal subsequence over finite parameter nets and a countable dense set of real contrasts gives uniform convergence in $(\sigma, a, u)$ on compact real contrast intervals. By Montel's theorem and the identity theorem, $h_{\mathrm{phys}}(t; \sigma, a, u)$ and its derivatives converge locally uniformly on compact subdisks of $\D$, remaining continuous in the parameters at each fixed scale.
+
+Put $g = \min(A, 1 - B)/2$, $z_0 = (A+B)/2$, and $R_c = (B-A)/2 + g$. Then $\{|z - z_0| \le R_c\} \subset \{0 < |z| < 1\}$ stays bounded away from $0$ and $\partial\D$, and every $a_i \in I$ sits at distance at least $g$ from $\Gamma = \{|z - z_0| = R_c\}$. Writing $w_a(z) = \prod_{i=1}^r (z - a_i)$, the degree-$<r$ Hermite interpolant of $E$ at $a_1,\dots,a_r$ is
+\[
+  (J_a E)(t) = \frac{1}{2\pi i}\oint_\Gamma E(z)\,\frac{w_a(z) - w_a(t)}{(z - t) w_a(z)}\, dz,
+\]
+so telescoping gives $\|J_a(E)\|_1 \le R_c r (1+B)^{r-1} g^{-r} \|E\|_{\infty,\Gamma}$ independently of node spacing. Inside $\Gamma$, define
+\[
+  E_{\mathrm{phys}}(t) := \frac{h_{\mathrm{phys}}(t) - \alpha}{(1 - \alpha h_{\mathrm{phys}}(t)) t^s}.
+\]
+Any finite-scale pole at $t = 0$ lies outside $\{|z - z_0| \le R_c\}$, and on $\Gamma$ we have $\|E_{\mathrm{phys}} - v/t^s\|_{\infty,\Gamma} \le (A - g)^{-s}\frac{1+|\alpha|}{1-|\alpha|}\|h_{\mathrm{phys}} - h\|_{\infty,\Gamma}$. (When only paired equality is required rather than a fixed $\alpha$, substituting $h_{\mathrm{ref}}(t) = h_{\mathrm{phys}}(t; \tau=0, u=0)$ for $\alpha$ eliminates any pole at $0$.) Since $b_a(t)/t^s$ vanishes at every node with multiplicity, $\coeff J_a(v/t^s) \equiv u$. Sufficiently far along the common sequence with $\delta, \varepsilon \downarrow 0$ and $N \to \infty$, $\|\coeff J_a(E_{\mathrm{phys}}) - u\|_1 < R$ uniformly on $U_R \times I^r$, so $u \mapsto u - \coeff J_a(E_{\mathrm{phys}})$ maps $U_R$ into itself. By Brouwer's fixed-point theorem there exists $u^*(\sigma, a) \in U_R$ with $J_a(E_{\mathrm{phys}}) = 0$, giving $h_{\mathrm{phys}}(a_i) = \alpha$ at each $c_i$ (i.e.\ $X_{\mathrm{phys}}(c_i) = \sqrt{c_i}\frac{1+q(c_i)\alpha}{1-q(c_i)\alpha}$) while $\|u^*\|_1 \to 0$ uniformly. Letting $\tau \uparrow 1$ gives~\eqref{eq:thm2}.
+\end{proof}
+
+\subsection{Relative vs.\ Absolute Adaptive Experimental Design and \texorpdfstring{$d \ge 3$}{d >= 3} Isotropic Lower Bound}\label{subsec:adaptive}
+
+In information-based complexity (Bakhvalov~\cite{Bak71}, Traub and Wo\'zniakowski~\cite{TW80}), sequential queries cannot beat fixed nodes on linear functionals over symmetric convex classes. Here effective conductivity is nonlinear and correlation fibers are nonconvex, yet the two losses diverge. Worst-case relative error still gains nothing from sequential choice, whereas bandwise absolute error drops strictly when the calibration contrast uses the volume fraction.
+
+\begin{theorem2B}[Non-adaptivity of deterministic sequential calibration design for relative loss in all $d \ge 2$]
+In either setting ($p = 1$ fixed-direction scalar conductivity $X(\kappa) = e\cdot\Aeff(\kappa)e$ in any $d \ge 2$, or $p = 2$ planar isotropic conductivity in $d = 2$), fix $r \ge 1$ and write $X(t)$ using $\kappa(t) = [(1+t^{1/p})/(1-t^{1/p})]^2$. Suppose an experimenter observes $S_1,\dots,S_K$ for an unknown finite-range binary composite and deterministically selects $r$ sequential calibration contrasts $c_1,\dots,c_r$ from a compact nondegenerate interval $I \subset (0, 1)$ (in $t = q^p$), where $c_m$ depends deterministically on $(S_1,\dots,S_K)$ and earlier readings $X(c_1),\dots,X(c_{m-1})$ in the same scalar direction, and then outputs $\hat{X}_\pi(t)$. For worst-case relative error over a compact target band $T \subset (0, 1)$, adaptation does not beat the best fixed node list chosen ahead of time:
+\begin{equation}\label{eq:thm2b}
+  \inf_{\text{adaptive }(\pi,\hat{X}_\pi)} \sup_{\text{media}} \sup_{t \in T} \left|\frac{\hat{X}_\pi(t)}{X(t)} - 1\right|
+  = \min_{a \in I^r} \max_{t \in T} \frac{2 t^{1/p} |b_a(t)|}{1 + t^{2/p} |b_a(t)|^2},
+\end{equation}
+where the minimum over the compactified list space $I^r$ coincides with the infimum over physically distinct node lists in $I^r$. (When $r = 0$, Theorem~\ref{thm:blaschke} applies directly.)
+\end{theorem2B}
+
+\begin{proof}
+To establish the upper bound, choose a sequence of physically distinct node lists in $I^r$ approaching a minimizer $a^* \in I^r$ (since distinct lists are dense in $I^r$, whereas repeating a contrast supplies no derivative information), and evaluate the pointwise harmonic-mean predictor from Theorem~\ref{thm:blaschke}.
+
+For the matching lower bound, take $\alpha = 0$ and fix $\tau \in (0, 1)$. Before interacting with the adaptive policy $\pi$, select fine shared scales $(\delta, N, \varepsilon)$ as in the calibration step of Theorem~\ref{thm:blaschke}. Supply $\pi$ with the common finite-scale $K$-point correlations of the compact family~\eqref{eq:compact-family}, and respond to each queried contrast $c_m$ with the neutral reading $X(c_m) = \sqrt{c_m}$ (corresponding to $h_{\mathrm{phys}}(a_m) = 0$). Without any continuity or regularity assumption on $\pi$, this fixed transcript pins down a single node list $a = (a_1,\dots,a_r) \in I^r$. By the Hermite--Brouwer calibration step of Theorem~\ref{thm:blaschke}, at those very scales there exist two finite-range binary media ($\sigma = \pm$) sharing the exact same $K$-point correlations and satisfying $X_{\mathrm{phys}}(c_m) = \sqrt{c_m}$ at every queried contrast (and at every prefix, by arbitrary completion in $I$). Both media therefore generate the exact same transcript for $\pi$. At every target point $t \in T$, their ratio $\max(X_+/X_-, X_-/X_+)$ (allowing the ordering to switch across calibration nodes) converges uniformly in $t \in T$ to $[(1 + \tau t^{1/p}|b_a(t)|)/(1 - \tau t^{1/p}|b_a(t)|)]^2$, independently of $a$. Maximizing over $t \in T$, refining scales, and letting $\tau \uparrow 1$ gives~\eqref{eq:thm2b}. For worst-case absolute error at a single unmeasured contrast $\kappa_0$, setting $\alpha = q(\kappa_0)$ runs the same adversary argument verbatim.
+\end{proof}
+
+By contrast, bandwise absolute error splits strictly: using the volume fraction $\phi$ (read from $S_1$) to choose a calibration contrast beats every precommitted fixed contrast (Figure~\ref{fig:adaptive-plasmonic}(a)).
+
+\begin{theorem2C}[Volume-fraction adaptation for bandwise absolute error]
+In either setting of Theorem~\ref{thm:blaschke} ($p = 1$ in any $d \ge 2$, or $p = 2$ in $d = 2$), let $r = 1$ and let the target and calibration bands coincide on a compact interval $T = I = [A, B] \subset (0, 1)$ ($A < B$) in the coordinate $t = q^p$. Write $q(t) = t^{1/p}$, $\kappa(t) = [(1+q)/(1-q)]^2$, $\alpha = h(0) = 2\phi - 1$, $w(\alpha, t) = (\alpha - q)/(1 - q\alpha)$, and
+\[
+  F(a, t) = \frac{\kappa(t) - 1}{2}\, t^s \left|\frac{t - a}{1 - at}\right|, \qquad
+  P(\alpha, t) = \frac{1 - w(\alpha, t)^2}{1 - w(\alpha, t)^2 t^2}.
+\]
+Let $M = \min_{a \in I} \max_{t \in T} F(a, t)$ be the optimal precommitted (non-adaptive) fixed-node minimax absolute error on $T$. Then for every $K \ge 1$, choosing the calibration node $a(\phi) \in I$ using only the observed volume fraction $\phi$ strictly improves on $M$:
+\begin{equation}\label{eq:thm2c}
+  \max_{\alpha \in [-1, 1]} \min_{a \in I} \max_{t \in T} F(a, t) P(\alpha, t) < M.
+\end{equation}
+When $s = 1$ (that is, $p = 1, K = 1$ or $p = 2, K \in \{1, 2\}$), the left-hand side of~\eqref{eq:thm2c} equals the exact minimax bandwise absolute error among all deterministic policies that inspect all observed spatial correlations.
+\end{theorem2C}
+
+\begin{proof}
+By Theorem~\ref{thm:blaschke}, $M$ is indeed the exact fixed-node minimax absolute error, attained by pointwise midpoints (with the worst-case composite allowed to depend on $t$). Hold $t \in T$ and $q = q(t)$ fixed, and define $f(z) = (h(z) - q)/(1 - q h(z))$, so that $f(0) = w = (\alpha - q)/(1 - q\alpha)$. When $|\alpha| = 1$ the composite is pure and its conductivity is known exactly. Otherwise $|w| < 1$, and a single Schwarz--Pick peeling writes $f(z) = \frac{w + z g(z)}{1 + w z g(z)}$ for a real Schur function $g$. Two media with common $\alpha$ and identical correlations through order $K$ yield Schur functions $g_1, g_2$ that coincide at $a$ and agree to order $\ge s - 1$ at $0$ (when $s = 1$, agreement at $a$ still holds). Expanding $f(t)$ algebraically gives
+\[
+  f(t) = \frac{w(1 - t^2)}{1 - w^2 t^2} + \frac{t(1 - w^2)}{1 - w^2 t^2}\,\frac{g(t) + wt}{1 + wt g(t)}.
+\]
+Apply the disk automorphism $v \mapsto (v + wt)/(1 + wtv)$ to both $g_1$ and $g_2$. It keeps agreement at $a$ and order $\ge s - 1$ at $0$, so~\eqref{eq:schwarz-pick} bounds their gap by $2 t^{s-1}|(t - a)/(1 - at)|$. Multiply by $\frac{\kappa(t) - 1}{4}\frac{t(1 - w^2)}{1 - w^2 t^2}$. That bounds the fixed-$\phi$ absolute half-diameter by $F(a, t) P(\alpha, t)$, where $P(\alpha, t) \in [0, 1]$ is continuous on $[-1, 1] \times I$ and equals $1$ only when $w = 0$, i.e.\ $\alpha = q(t)$.
+
+Set $L(a) = \max_{t \in [A, a]} F(a, t)$ and $R(a) = \max_{t \in [a, B]} F(a, t)$. Both are continuous with $L(A) = R(B) = 0$; monotonicity of $|(t - a)/(1 - at)|$ on each side makes $L$ strictly increasing and $R$ strictly decreasing, so the unique fixed-node minimizer $a_* \in (A, B)$ satisfies $L(a_*) = R(a_*) = M > 0$. Fix $\alpha \in [-1, 1]$. Any maximizers $t_L \in [A, a_*)$ of $L(a_*)$ and $t_R \in (a_*, B]$ of $R(a_*)$ satisfy $t_L < a_* < t_R$, hence $q(t_L) < q(t_R)$. Thus $\alpha$ cannot equal both $q(t_L)$ and $q(t_R)$, so at $a_*$ at least one of $\max_{[A, a_*]} FP$ and $\max_{[a_*, B]} FP$ falls strictly below $M$. Nudging $a$ slightly toward whichever side reaches $M$ lowers that side strictly while keeping the other below $M$ by continuity. Hence $\min_{a \in I} \max_{t \in T} F(a, t) P(\alpha, t) < M$ for every $\alpha \in [-1, 1]$, and compactness upgrades this to the uniform strict gap~\eqref{eq:thm2c}.
+
+It remains to verify exactness when $s = 1$. Fix $\alpha \in (-1, 1)$ and $\tau \in (0, 1)$. For any $a, t \in I$ and $|u| \le (1-\tau)/2$, we invert the automorphisms above by setting
+\[
+  v_\pm(z) = \pm\tau\frac{z - a}{1 - az} + u, \qquad
+  g_\pm(z) = \frac{v_\pm(z) - wt}{1 - wt v_\pm(z)}, \qquad
+  h_\pm(z) = \frac{\alpha + z g_\pm(z)}{1 + \alpha z g_\pm(z)}.
+\]
+By construction, $(h_\pm - q)/(1 - q h_\pm) = (w + z g_\pm)/(1 + w z g_\pm)$ and $h_\pm(0) = \alpha$ for every $(a, t, u, \pm)$. All finite-scale spatial correlations through order $K$ ($s = 1$) therefore agree across the compact family. Also, $u \mapsto h_\pm(a)$ is strictly increasing with derivative bounded below on compact $I$ (since $a \ge A > 0$), and its value at $u = 0$ does not depend on $\pm$. Combining the uniform Lipschitz coupling and convergence from Theorem~\ref{thm:blaschke} with the intermediate value theorem at fine shared scales produces shifts $u_\pm \to 0$ with $h_{\mathrm{phys}}^+(a) = h_{\mathrm{phys}}^-(a)$ at the limiting value. Feeding these shared correlations to any deterministic policy fixes its calibration point $a \in I$. Next choose $t \in T$ maximizing $F(a, t) P(\alpha, t)$ and realize the matching pair (which may depend on $t$, as no further queries occur). Refining scales and sending $\tau \uparrow 1$ sends the absolute half-diameter to $F(a, t) P(\alpha, t)$, proving minimax optimality for $s = 1$.
+\end{proof}
+
+\begin{figure}[!tbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig2_kpoint_hs_s025.pdf}
+\caption{\textbf{Correlation-order decay, planar isotropy parity, and all-dimension $S_2$-identical Hashin--Shtrikman twins ($\kappa = 100$).}
+\textbf{(a)}~Normalized sharp conductivity diameter $|X_1 - X_2|/(\kappa - 1)$ versus matched correlation order $K$ at $\kappa = 100$ ($q = 9/11$): directional media in all $d \ge 2$ obey $q^K$ (Theorem~\ref{thm:directional}, navy squares); planar isotropic media follow $q^{2\lceil K/2\rceil}$ (Theorem~\ref{thm:blaschke}, crimson circles), coinciding with directional media at every even $K$ and gaining one factor $q$ at every odd $K$; and trace-preserving Schulgasser sweeps yield the isotropic $d = 3$ lower bound $\frac{2}{3}q^{2\lceil K/2\rceil}$ for all $K \ge 1$ (Corollary~\ref{cor:d3}, teal triangles).
+\textbf{(b)}~Exact $S_2$-identical Hashin--Shtrikman intervals $[\LHS(\phi, 100), \UHS(\phi, 100)]$ across volume fraction $\phi \in (0, 1)$ in $d = 2$ (navy solid) and $d = 3$ (teal dashed, Theorem~\ref{thm:hs-twins}; pale red marks values excluded for 3D isotropic composites), together with finite-resolution $128^3$ three-dimensional nested-martingale discrete illustrations at nominal $\phi = 1/3$ ($8.26$ vs.\ $15.36$, green diamonds; observed fractions $0.3406$ vs.\ $0.3024$, $\max|\Delta S_2| = 0.0405$, Section~\ref{subsec:discrete-gpu}).}
+\label{fig:kpoint-hs}
+\end{figure}
+
+In higher dimensions $d \ge 3$, Theorem~\ref{thm:hs-twins} below determines the exact sharp isotropic gap for $K \in \{1, 2\}$; for all higher correlation orders $K \ge 3$, trace-preserving Schulgasser sweeps~\cite{Sch77} yield a strictly positive isotropic finite-range lower bound (Figure~\ref{fig:kpoint-hs}(a)).
+
+\begin{corollary}[$d \ge 3$ isotropic finite-range high-$K$ lower bound]\label{cor:d3}
+Let $d \ge 3$, $K \ge 1$, $\kappa > 1$, and $\rho > 0$. Over all pairs of finite-range $O(d)$-isotropic binary media of dependence range $\le \rho$ sharing $S_1,\dots,S_K$, the worst-case conductivity gap satisfies
+\begin{equation}\label{eq:cor-d3}
+  \sup |X_1(\kappa) - X_2(\kappa)| \ge \frac{2}{d}(\kappa - 1) q^{2\lceil K/2\rceil}.
+\end{equation}
+For $K \ge 3$, this gives a non-vanishing isotropic lower bound beyond Theorem~\ref{thm:hs-twins}.
+\end{corollary}
+
+\begin{proof}
+Start with the two planar self-dual extremizing band fields for $K' = 2\lceil K/2\rceil$ ($p = 2, r = 0, \alpha = q$), and extend them constantly along $x_3,\dots,x_d$. Their limiting tensors are $\diag(X_\pm, X_\pm, Z, \dots, Z)$, with $X_+ - X_- = (\kappa - 1)q^{K'}$ and common arithmetic mean $Z = 1 + (\kappa - 1)\phi_*$ along axes $3,\dots,d$.
+
+Fix any two axes $(i, j)$ and a third axis $\ell \notin \{i, j\}$. Cut $\R^d$ into unit slabs normal to $e_\ell$ with a uniform random shift. In each slab independently, toss a fair coin and insert either the current medium or its $(i, j)$-coordinate swap as a shrunk inner copy. Given the slabs and coin flips, exact $K$-point equality holds at every finite scale just as in Theorem~\ref{thm:hs-twins}. Both orientations have the same conductivity along $e_\ell$, so Lemma~\ref{lem:hconv} averages the $(i, j)$ entries arithmetically and leaves the other diagonal entries untouched. This is Schulgasser's trace-preserving polycrystal step~\cite{Sch77}. Each step is an orthogonal projection that preserves the trace, and one sweep across all $\binom{d}{2}$ pairs strictly contracts the unit sphere of trace-zero diagonal tensors. Iterated sweeps send both tensors toward $\frac{2 X_\pm + (d - 2)Z}{d} I_d$. Pick enough sweeps to meet a target tolerance, choose finite inner scales step by step, and place independent Haar-rotated copies in dead-leaves balls of radius $\rho/2$. Lemma~\ref{lem:hconv} then gives~\eqref{eq:cor-d3}.
+\end{proof}
+
+\section{Theorem 3: All-Dimension Exact \texorpdfstring{$S_2(r)$}{S2(r)} Hashin--Shtrikman Twins}\label{sec:thm3}
+
+In dimension $d \ge 2$, statistical isotropy fixes the second spectral moment $m_2 = \phi - \frac{1}{d}\phi(1 - \phi)$ purely from the volume fraction $\phi$ (because $\int_{S^{d-1}} (\xi\cdot e)^2/|\xi|^2\, d\sigma(e) = 1/d$). While this proves the Hashin--Shtrikman upper bound at $K = 2$, it does \emph{not} by itself construct two physically realizable $d$-dimensional isotropic media sharing the \emph{entire} two-point correlation function $S_2(r)$ at every separation while approaching both endpoints for arbitrary $\phi \in (0, 1)$. We now prove that this full gap is indeed sharp in every dimension $d \ge 2$ (Figure~\ref{fig:kpoint-hs}(b)).
+
+\begin{theorem}[All-dimension exact $S_2$-identical Hashin--Shtrikman scattering blindness]\label{thm:hs-twins}
+Fix $d \ge 2$, volume fraction $\phi \in (0, 1)$, contrast $\kappa > 1$, and any dependence-range bound $\rho > 0$. Over all pairs of stationary, ergodic, statistically isotropic binary fields on $\R^d$ of dependence range $\le \rho$ sharing exact volume fraction $\phi$ and identical full two-point correlation function $S_2(x, y) = \E[\chi(x)\chi(y)]$ for every $x, y \in \R^d$:
+\begin{equation}\label{eq:thm3}
+  \sup \bigl(X_1(\kappa) - X_2(\kappa)\bigr) = \UHS(\phi, \kappa) - \LHS(\phi, \kappa),
+\end{equation}
+where $\LHS(\phi, \kappa) = 1 + \frac{\phi}{(\kappa-1)^{-1} + (1-\phi)/d}$ and $\UHS(\phi, \kappa) = \kappa - \frac{1-\phi}{(\kappa-1)^{-1} - \phi/(d\kappa)}$ are the classical $d$-dimensional Hashin--Shtrikman bounds. A single approximating sequence of pairs with exact finite-scale $S_2$ equality approaches both endpoint functions $\LHS, \UHS$ locally uniformly on $\C\setminus(-\infty, 0]$, and for any fixed real $\kappa > 1$ the entire interval $[\LHS(\phi, \kappa), \UHS(\phi, \kappa)]$ is attained in closure.
+\end{theorem}
+
+\begin{proof}
+First derive the Hashin--Shtrikman upper and lower bounds from $m_1$ and $m_2$. Take any isotropic $d$-dimensional binary composite of volume fraction $\phi$ and put $\tilde{\chi} = \chi - \phi$. Then $m_2 = \langle e, (P\chi P)^2 e \rangle = \phi^2 + \|P(\tilde{\chi} e)\|^2$. Averaging $(\xi\cdot e)^2/|\xi|^2$ over an orthonormal basis (with ergodicity removing the zero-frequency atom of $\tilde{\chi}$) gives $\|P(\tilde{\chi} e)\|^2 = (1 - 1/d)\phi(1 - \phi)$, so $m_2 = \phi - \frac{1}{d}\phi(1 - \phi)$.
+
+Set $d\nu_1(p) = \frac{p\, d\mu(p)}{\phi}$ on $[0, 1]$, which has mean $\bar{p}_1 = m_2/\phi = 1 - (1 - \phi)/d$. Writing $\beta = 1 - \kappa^{-1}$ puts~\eqref{eq:spectral} in the form $X(\kappa) = 1 + \beta\phi\int_0^1 (1 - \beta p)^{-1} d\nu_1(p)$. Jensen's inequality gives $X(\kappa) \ge \LHS(\phi, \kappa)$. In the same way, setting $d\nu_0(p) = \frac{(1 - p)\, d\mu(p)}{1 - \phi}$ (mean $\bar{p}_0 = \phi/d$) inside $X(\kappa) = \kappa - \kappa(\kappa - 1)(1 - \phi)\int_0^1 [\kappa - (\kappa - 1)p]^{-1} d\nu_0(p)$ gives $X(\kappa) \le \UHS(\phi, \kappa)$, bounding the gap by $\UHS(\phi, \kappa) - \LHS(\phi, \kappa)$.
+
+For the matching twins, build a shared nested-slab tree colored by an equal-increment martingale. Pick weights $w_1,\dots,w_d \ge 0$ summing to $1$ ($w_i = 1/d$ for isotropy), set $W_j = \sum_{i=1}^j w_i$ ($W_0 = 0$), and for pure conductivities $(a, b)$ and target fraction $f \in (0, 1)$ define
+\[
+  p_j = 1 - (1 - f) W_j, \qquad r_j = \frac{p_j}{p_{j-1}} \in (0, 1], \qquad j = 1,\dots,d.
+\]
+Here $p_0 = 1$ and $p_d = f$. Begin at level $0$ with pure phase $a$. At level $j$, cut $\R^d$ into unit slabs normal to $e_j$ with an independent shift $U_j \sim \mathrm{Unif}[0, 1)$. Independently on each slab, keep a fresh stationary level-$(j-1)$ copy shrunk by $\varepsilon_j > 0$ with probability $r_j$, and otherwise fill the slab with pure phase $b$ (still drawing the unused subdivision tree inside discarded slabs). Induction shows that level $j$ has phase-$a$ fraction $p_j$ and is stationary and ergodic on $\R^d$.
+
+Take $(a, b, f) = (\kappa, 1, \phi)$ for the lower ensemble and $(a, b, f) = (1, \kappa, 1 - \phi)$ for the upper ensemble, sharing the same tree law, scales $(\varepsilon_1,\dots,\varepsilon_d)$, and weights $(w_1,\dots,w_d)$.
+
+Condition on the common subdivision tree and pick any $x, y \in \R^d$. Let $j \in \{1,\dots,d\}$ be the highest level separating $x$ and $y$ into distinct slabs ($j = 0$ if they stay together at every level). Because distinct level-$j$ slabs hold independent copies, both points get color $a$ if and only if every shared ancestor slab at levels $d,\dots,j+1$ survives (probability $\prod_{m=j+1}^d r_m = f/p_j$) and both level-$j$ branches independently reach color $a$ (probability $p_j^2$). Checking $j = 0$ gives $f = f p_0$, so for every $j \in \{0,\dots,d\}$,
+\[
+  \Prob(x, y \text{ both color } a \mid \mathrm{LCA} = j) = \frac{f}{p_j} p_j^2 = f p_j = f\bigl(1 - (1 - f) W_j\bigr).
+\]
+In the lower ensemble ($\chi = \ind_{\{\text{color }a\}}$, $f = \phi$), this equals $\phi(1 - (1 - \phi) W_j)$. In the upper ensemble, phase $\kappa$ is the complement of color $a$ ($f = 1 - \phi$), and inclusion--exclusion gives the exact same value:
+\begin{equation}\label{eq:s2-match}
+  \E[\chi_{\mathrm{high}}(x)\chi_{\mathrm{high}}(y) \mid \mathrm{LCA} = j]
+  = 1 - 2(1 - \phi) + (1 - \phi)(1 - \phi W_j)
+  = \phi\bigl(1 - (1 - \phi) W_j\bigr).
+\end{equation}
+Thus $S_2(x, y)$ coincides identically for all $x, y \in \R^d$ and every finite $(\varepsilon_1,\dots,\varepsilon_d)$. (Unlike Quintanilla and Torquato~\cite[Sec.~II, Eq.~13]{QT96}, where one laminate couples pairs through a lineal path probability, independent child copies yield exact paired $S_2$ matching across dual ensembles at arbitrary $\phi$.)
+
+Holding levels $0,\dots,j-1$ fixed and sending $\varepsilon_j \downarrow 0$, Lemma~\ref{lem:hconv} averages tangential entries arithmetically, $A_{j,i} = r_j A_{j-1,i} + (1 - r_j) b$ ($i \ne j$), and the normal entry harmonically, $A_{j,j}^{-1} = r_j A_{j-1,j}^{-1} + (1 - r_j) b^{-1}$. Both obey
+\[
+  \frac{p_j}{A_{j,i} - b} = \frac{p_{j-1}}{A_{j-1,i} - b} + \ind_{\{i=j\}}\frac{p_{j-1} - p_j}{b}, \qquad
+  \frac{p_0}{A_{0,i} - b} = \frac{1}{a - b}.
+\]
+Inserting $p_{j-1} - p_j = (1 - f) w_j$ and summing $j = 1,\dots,d$ yields
+\[
+  A_{d,i} = b + \frac{f}{\frac{1}{a - b} + \frac{(1 - f) w_i}{b}}, \qquad i = 1,\dots,d.
+\]
+For uniform weights ($w_i = 1/d$), both limits are already scalar: $\LHS(\phi, \kappa) I_d$ for $(\kappa, 1, \phi)$ and $\UHS(\phi, \kappa) I_d$ for $(1, \kappa, 1 - \phi)$. (General weights $w_i$ at fixed frame $I_d$ yield finite-range anisotropic twins approaching both Tartar--Francfort--Murat--Milton rank-$d$ tensors~\cite{FM86,Mil02,Tar85}.) Extracting a diagonal scale sequence along a countable dense subset of $(0, \infty)$ and applying equicontinuity plus Montel's theorem yields a single sequence converging locally uniformly on $\C\setminus(-\infty, 0]$.
+
+Placing independent Haar-rotated level-$d$ copies in Poisson dead-leaves balls of radius $\rho/2$ preserves exact $S_2(r)$ equality at every finite scale (pairs in distinct winning balls give $\phi^2$ in both ensembles; pairs in the same ball match by~\eqref{eq:s2-match}), enforces isotropy and dependence range $\le \rho$, and sends effective tensors arbitrarily close to $\LHS I_d$ and $\UHS I_d$ by Lemma~\ref{lem:hconv}.
+
+At a fixed real $\kappa > 1$, holding a fine scale fixed and assigning each outer ball independently to the upper law with probability $\gamma \in [0, 1]$ and the lower law with probability $1 - \gamma$ leaves $S_2(r)$ unchanged. Coupling these choices via i.i.d.\ uniform draws keeps all grain labels in any cube $Q_L$ fixed almost surely for $\gamma'$ near $\gamma$, so Lemma~\ref{lem:hconv} gives continuous traversal between the finite-scale endpoints and puts the entire interval $[\LHS(\phi, \kappa), \UHS(\phi, \kappa)]$ in the closure.
+\end{proof}
+
+\section{Theorem 4: Fixed-Geometry Continuum Percolation and Contrast-Law Blindness}\label{sec:thm4}
+
+In Theorems~\ref{thm:directional}--\ref{thm:hs-twins}, the matched pairs come from approximating sequences whose inner length scales separate in the limit (contrast-independent in Theorem~\ref{thm:hs-twins}, contrast-dependent in Theorems~\ref{thm:directional} and~\ref{thm:blaschke}). Can two \emph{fixed}, contrast-independent continuum microstructures, with no scale limit whatsoever, still share all $1$- through $K$-point spatial correlations identically while exhibiting opposite percolation behavior and opposite $\kappa \to \infty$ conductivity scaling at any prescribed $\phi \in (0, 1)$? We now show that they can.
+
+\begin{theorem}[All-dimension fixed-geometry continuum percolation and contrast-law blindness]\label{thm:percolation}
+For every dimension $d \ge 2$, every finite correlation order $K \ge 1$, and every conducting volume fraction $\phi \in (0, 1)$, there exist two \emph{fixed} (contrast-independent), stationary, ergodic, statistically isotropic binary fields on $\R^d$ of finite dependence range ($\le 4$) with exact conducting volume fraction $\phi$ and identical spatial correlation functions $S_1,\dots,S_K$ at every configuration such that, assigning conductivity $\kappa > 1$ on the open conducting set $G$ and $1$ on its obstacle complement $O = \R^d \setminus G$:
+\begin{enumerate}
+\item \emph{(Insulating minus law.)} Every connected component of $G_-$ is bounded almost surely, and there exists $C = C(d, K, \phi) < \infty$ independent of $\kappa$ such that $\sigma_{\mathrm{eff}}^-(\kappa) \le C$ for all $\kappa > 1$.
+\item \emph{(Percolating plus law.)} The union of unbounded connected components of $G_+$ has strictly positive volume fraction, and there exists $c = c(d, K, \phi) > 0$ independent of $\kappa$ such that $\sigma_{\mathrm{eff}}^+(\kappa) \ge c\kappa$ for all $\kappa > 1$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Fix $d \ge 2$, $K \ge 1$, and $\phi \in (0, 1)$. Set the explicit parameters
+\begin{equation}\label{eq:thm4-params}
+  \ell = \frac{1}{2d}, \quad \lambda = (2d)^{d+1}, \quad L = 16\lambda\, 24^d, \quad N = L^K, \quad
+  w = \frac{1 - \phi}{4\lambda d\, 2^{2d-1} N}, \quad a = \frac{\phi}{4d}, \quad h = \frac{aw}{10}.
+\end{equation}
+Consider the $K + 2$ integers $m_0 = 0$ and $m_i = L^{i-1}$ ($1 \le i \le K + 1$, so $m_{K+1} = N$). Their alternating Lagrange weights $w_i = (-1)^{K+1}\prod_{j \ne i}(m_i - m_j)^{-1}$ have $w_0 > 0$ and kill every polynomial $P$ of degree $\le K$: $\sum_{i=0}^{K+1} w_i P(m_i) = 0$. Split the positive weights (even indices, including $0$) from the negative ones (odd indices, all $\ge 1$) and normalize each group. This yields two rational laws $M_+$ and $M_-$ on $\{0, 1,\dots,N\}$ with identical first $K$ moments and $\Prob(M_- \ge 1) = 1$. For $i \ge 2$, the bound $-\log(1 - x) \le x/(1 - x)$ gives
+\[
+  \frac{|w_i|}{w_0} = \prod_{j=1}^{i-1}\frac{1}{L^{i-j} - 1} \prod_{j=i+1}^{K+1}\frac{1}{1 - L^{i-j}}
+  \le (L - 1)^{-(i-1)} \exp\!\left(\frac{L}{(L-1)^2}\right) < 2(L - 1)^{-(i-1)}.
+\]
+Summing over $i \ge 2$ gives $\Prob(M_+ > 0) \le \sum_{i \ge 2} 2(L - 1)^{-(i-1)} \le \frac{2}{L - 2} \le \frac{4}{L}$.
+
+Let $\mathcal{P}_\lambda$ be a homogeneous Poisson point process of intensity $\lambda$ on $\R^d$. Around each $c \in \mathcal{P}_\lambda$, place $N$ disjoint concentric closed shells $A_{c,j} = \{r_j \le |x - c| \le r_j + w\}$ with $r_j = 1 + (2j - 1)/(2N)$ ($1 \le j \le N$; disjoint inside $(1, 2)$ since $w < 1/(4N)$). Draw $M_c \sim M_\pm$ independently at each $c$ and activate a uniform random subset of $M_c$ shells. Writing $O_0$ for the active-shell union and $G_0 = \R^d \setminus O_0$ gives a stationary, $O(d)$-isotropic field with dependence range $\le 4$.
+
+Conditioned on $\mathcal{P}_\lambda$, any $j \le K$ query points hit $\ell_c \le j \le K$ distinct shell slots at center $c$. Given $M_c$, all $\ell_c$ slots stay inactive with probability $(N - M_c)_{\ell_c}/(N)_{\ell_c}$ (where $(v)_\ell := v(v - 1)\cdots(v - \ell + 1)$, $(v)_0 := 1$). Since this falling factorial has degree $\ell_c \le K$ in $M_c$, its expectation matches under $M_+$ and $M_-$. Multiplying over centers within distance $2$ of $\{x_1,\dots,x_j\}$ gives identical $\Prob(x_1,\dots,x_j \in G_0)$ for all $j \le K$.
+
+Tile $\R^d$ into cubes of side $\ell = 1/(2d)$ (diameter $1/(2\sqrt{d}) < 1$). Any cube meeting the vacant set $V = \R^d \setminus \bigcup_{c \in \mathcal{P}_\lambda} B_1(c)$ contains no point of $\mathcal{P}_\lambda$, an event of probability $e^{-\lambda \ell^d} = e^{-2d}$ independent across cubes. Any connected subset of $V$ joining distant cubes induces a self-avoiding chain of $n$ empty cubes adjacent by faces, edges, or corners; the expected count decays geometrically with base $(3^d - 1)e^{-2d} < (3/e^2)^d < 1/4$, giving exponential diameter tails for components of $V$.
+
+Under the plus law, active centers form a thinned Poisson process $\mathcal{P}_+^{\mathrm{act}}$ of intensity $\lambda_+ = \lambda\Prob(M_+ > 0) \le 4\lambda/L$. By the Poisson factorial-moment formula, length-$n$ simple chains of centers within distance $12$ starting from a unit cube have expected count decaying geometrically with ratio at most $\lambda_+ v_d 12^d \le \lambda(4/L) 24^d = 1/4$ ($v_d \le 2^d$), so distance-$12$ clusters of active centers also have exponential diameter tails.
+
+By the Poisson void formula, the pre-mask conducting fraction is
+\[
+  \phi_0 = \exp\!\left[-\lambda\frac{\E M}{N}\sum_{j=1}^N v_d\bigl((r_j + w)^d - r_j^d\bigr)\right]
+  \ge \exp\!\left(-\frac{1 - \phi}{4}\right) \ge 1 - \frac{1 - \phi}{4} > \phi,
+\]
+because $\E M \le N$, $v_d \le 2^d$, and $(r_j + w)^d - r_j^d \le d 2^{d-1} w$.
+
+Next we bring the conducting fraction down from $\phi_0$ to $\phi$ without breaking percolation or $K$-point equality. Overlay an independent stationary isotropic Poisson dead-leaves mosaic of unit balls. Inside each visible grain $g$ (of diameter $\le 2$), take the closed eroded core $K_a(g) = \{x \in g^\circ : \dist(x, (g^\circ)^c) \ge a\}$. Distinct cores sit at least $2a$ apart. The latest ball meeting $B_a(0)$ has a center uniform in $B_{1+a}(0)$ and covers $B_a(0)$ precisely when its center lands in $B_{1-a}(0)$ (up to null tangencies). Thus the core volume fraction is
+\[
+  z(a) = \left(\frac{1 - a}{1 + a}\right)^d \ge 1 - 2da = 1 - \frac{\phi}{2} > 1 - \frac{\phi}{\phi_0}.
+\]
+Independently mark each visible grain as an obstacle core with probability $q_{\mathrm{sel}} = (1 - \phi/\phi_0)/z(a) \in (0, 1)$, and add the marked cores to $O_0$ to get $O$ and $G = \R^d \setminus O$. Independence sets the conducting fraction to $\phi_0(1 - z(a) q_{\mathrm{sel}}) = \phi$, keeps $K$-point equality exact, and maintains dependence range $\le 4$ (core membership depends only on balls within distance $1 + a < 2$).
+
+Note that $h = aw/10 < \min(a/3, w/4, 1/4)$. Under the minus law, $M_- \ge 1$ at every center $c \in \mathcal{P}_\lambda$, so the middle sphere of an active shell avoids $U_h(G_-)$. Every component of $U_h(G_-)$ touching $B_1(c)$ stays inside $B_2(c)$, and all others sit inside $V$; both have exponential diameter tails. Under the plus law, $2a - 2h > 4a/3 > 0$ keeps $h$-thickened cores disjoint, with each core of diameter $\le 2$. Components of $U_h(O_+)$ missing all active shells stay inside a single thickened core (diameter $\le 2 + 2h$). Components linking active centers step between centers either directly or across at most one core, within distance $(2 + h) + (2 + 2h) + (2 + h) = 6 + 4h < 7 < 12$. Components hitting a fixed bounded box therefore inherit exponential diameter tails from $\mathcal{P}_+^{\mathrm{act}}$.
+
+Write $S = G_-$ (minus law) or $S = O_+$ (plus law), and set $U = U_h(S)$. On each component $C$ of $U$ with translation-covariant centroid $z_C$, define $\psi(x) = \min(1, 2\dist(x, U^c)/h)$ (so $\psi = 1$ on $U_{h/2}(S)$ and $\psi = 0$ off $U$). For a linear map $A$, put $V(x) = \psi(x) A(x - z_C)$ on $C$ and $0$ off $U$. Any segment between distinct components crosses zeros of $\psi$, so $V$ is stationary and locally Lipschitz with constant controlled by $1 + 1/h$ and the largest component diameter hitting a local cube. Exponential diameter tails give $\E[|V|^2 + |\nabla V|^2] < \infty$, and stationarity gives $\E[\nabla V] = 0$.
+\begin{itemize}
+\item \emph{Minus upper bound:} Set $A(y) = e\cdot y$ for a unit vector $e$. Then $E = e - \nabla V$ is stationary with mean $e$ and vanishes a.e.\ on $G_-$, giving
+\[
+  e\cdot\Aeff^-(\kappa)e \le \E[a_\kappa |E|^2] = \E[\ind_{O_-} |E|^2] \le \E[|E|^2] < \infty \qquad \forall \kappa > 1.
+\]
+\item \emph{Plus lower bound:} Choose the antisymmetric map $A_{ij}(y) = (e_i y_j - e_j y_i)/(d - 1)$. Its row divergence is $(\divop A)_i = \sum_{j=1}^d \partial_j A_{ij} = \frac{d e_i - e_i}{d - 1} = e_i$. Because $V_{ij} = \psi(x) A_{ij}(x - z_C)$ is antisymmetric, $u_i = \sum_j \partial_j V_{ij}$ is distributionally divergence-free ($\sum_{i,j}\partial_i\partial_j V_{ij} = 0$). Hence $J = e - \divop V$ is stationary, divergence-free, has $\E[J] = e$ and $\E[|J|^2] < \infty$, and vanishes on $U_{h/2}(O_+)$. Plugging $\beta J$ into the dual variational principle yields
+\[
+  e\cdot\Aeff^+(\kappa)e \ge \sup_{\beta \in \R}\left(2\beta - \frac{\beta^2}{\kappa}\E[|J|^2]\right) = \frac{\kappa}{\E[|J|^2]} \qquad \forall \kappa > 1.
+\]
+\item \emph{Positive unbounded-component volume fraction:} On any bounded component $B$ of $G_+$, $J$ vanishes on the $h/2$-collar of $O_+$, so $J\ind_B$ is compactly supported and divergence-free. Testing against a smooth compactly supported function equal to $x_i$ on $B$ gives $\int_B J_i\, dx = 0$. Transporting mass $J(x)/|B|$ per unit volume from each $x \in B$ uniformly across $B$ is a translation-invariant integrable mass transport ($\E[|J|] < \infty$). By Fubini, expected outgoing and incoming mass agree, so $\E[J(0)\ind_{\{0 \text{ in a bounded component of }G_+\}}] = 0$. Since $\E[J(0)] = e \ne 0$ and $J = 0$ on $O_+$, the origin lies in an unbounded component of $G_+$ with positive probability. By ergodicity, that union has strictly positive volume fraction. \qedhere
+\end{itemize}
+\end{proof}
+
+\section{Theorem 5: Planar Unit-Circle Phase Law and Inverse-Loss Scaling Near \texorpdfstring{$\kappa = -1$}{kappa = -1}}\label{sec:thm5}
+
+Consider now a two-dimensional quasistatic dielectric composite at complex permittivity contrast $\kappa(\omega) = \varepsilon_2(\omega)/\varepsilon_1(\omega) \in \C\setminus(-\infty, 0]$ along the unit-circle path $\kappa = e^{i\theta}$ with $\theta = \pi - \delta \in (0, \pi)$ approaching the planar electrostatic surface-plasmon resonance at $\kappa = -1$ as the loss angle $\delta \downarrow 0^+$ (defining the inverse loss angle $Q := 1/\delta$; see Figure~\ref{fig:adaptive-plasmonic}(b)).
+
+\begin{figure}[!tbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig3_adaptive_plasmonic_s025.pdf}
+\caption{\textbf{Volume-fraction adaptive separation for bandwise absolute error and optical phase breakdown near $\kappa = -1$.}
+\textbf{(a)}~Bandwise worst-case absolute error on $T = I = [0.1, 0.7]$ ($p = 2, s = 1$, Theorem~2C) as a function of $\alpha = 2\phi - 1$: the fixed-node curve $a_*$ (dotted slate) touches the precommitted ceiling $M \ge 2.363953$ (crimson dashed) at two distinct peaks, whereas volume-fraction adaptation $\min_a \max_t F(a,t)P(\alpha,t)$ (dark green solid) stays strictly below both $M$ and the certified two-node adaptive upper bound $2.359249$ (amber dash-dot) across all $\alpha \in [-1, 1]$ (inset zoom, peak $2.3510$).
+\textbf{(b)}~Exact unit-circle phase diameter $4\arctan(\eta\Dpl)$ versus inverse loss angle $Q = 1/\delta$ (Theorem~\ref{thm:plasmonic}): for fixed $K$ and fixed real DC calibration contrasts, phase uncertainty approaches the full passive span $\pi - Q^{-1}$, forcing $s + r = \Omega(Q)$ as $Q \to \infty$ (for $K = 4$, $c = (4, 25)$, the small-$\delta$ slope of $1 - \Dpl$ is $3.185$).}
+\label{fig:adaptive-plasmonic}
+\end{figure}
+
+\begin{theorem}[Exact planar unit-circle phase and permittivity law]\label{thm:plasmonic}
+Let $K \ge 1$, $r \ge 0$, $c_1,\dots,c_r > 1$ be distinct real DC calibration contrasts, $\delta \in (0, \pi)$ be a loss angle ($\theta = \pi - \delta$), and $\rho > 0$ be a dependence-range bound. Put $\eta = \tan(\theta/4) = \tan\frac{\pi-\delta}{4} \in (0, 1)$, $s = \lceil K/2 \rceil$, $a_i = q(c_i)^2 \in (0, 1)$, and
+\begin{equation}\label{eq:dpl}
+  \Dpl := |b(-\eta^2)| = \eta^{2s} \prod_{i=1}^r \frac{\eta^2 + a_i}{1 + a_i \eta^2}.
+\end{equation}
+\begin{enumerate}
+\item \emph{(Unit-modulus law and exact phase and chord diameters.)} Any statistically isotropic planar binary composite obeys $|X(e^{i\theta})| \equiv 1$ with principal phase $\arg X(e^{i\theta}) \in [0, \theta]$. Across all pairs of planar isotropic binary composites of range $\le \rho$ sharing $S_1,\dots,S_K$ and exact real DC conductivities at $c_1,\dots,c_r > 1$,
+\begin{equation}\label{eq:thm5-diam}
+  \sup \left|\arg X_1(e^{i\theta}) - \arg X_2(e^{i\theta})\right| = 4\arctan(\eta\Dpl), \qquad
+  \sup \left|X_1(e^{i\theta}) - X_2(e^{i\theta})\right| = \frac{4\eta\Dpl}{1 + \eta^2 \Dpl^2}.
+\end{equation}
+\item \emph{(Inverse-loss scaling near $\kappa = -1$.)} For every $K \ge 1$, $r \ge 0$, and $\delta \in (0, \pi)$, $\eta^{2s+2r} \le \Dpl \le \eta^{2s}$. Holding $K$ and $c_1,\dots,c_r > 1$ fixed as $\delta \downarrow 0^+$,
+\begin{equation}\label{eq:thm5-slope}
+  \Dpl = 1 - \delta\!\left(s + \sum_{i=1}^r \frac{1 - a_i}{1 + a_i}\right) + O(\delta^2)
+  = 1 - \delta\!\left(s + \sum_{i=1}^r \frac{2\sqrt{c_i}}{c_i + 1}\right) + O(\delta^2).
+\end{equation}
+Each real DC calibration adds strictly less than $1$ effective order to $s$ (under two correlation orders, decaying as $O(1/\sqrt{c_i})$ at large $c_i$). Keeping worst-case phase or chord error below any fixed share of the passive span thus forces $s + r = \Omega(Q)$ in $Q = 1/\delta$, unlike $K = \Theta(\sqrt{\kappa})$ for real DC contrast.
+\item \emph{(Non-adaptivity of sequential DC design on compact $\theta$ bands.)} Fix a compact phase band $\Theta_0 \subset (0, \pi)$ and a compact nondegenerate interval $I = [A, B] \subset (0, 1)$ in the $a_i = q(c_i)^2$ coordinate. Deterministic sequential choice of $r \ge 1$ real DC contrasts from $I$ gives no reduction in minimax absolute phase error (half the phase diameter) relative to the infimum over distinct fixed node lists:
+\begin{equation}\label{eq:thm5-nonadapt}
+  \inf_{\text{adaptive }(\pi,\hat{\phi}_\pi)} \sup_{\text{media}} \sup_{\theta \in \Theta_0} |\hat{\phi}_\pi(\theta) - \arg X(e^{i\theta})|
+  = \inf_{\text{distinct } a \in I^r} \max_{\theta \in \Theta_0} 2\arctan\bigl(\eta(\theta)\Dpl(\theta; a)\bigr).
+\end{equation}
+The limiting value is $2\arctan\!\bigl(\eta(\theta_{\max})^{2s+1}[(\eta(\theta_{\max})^2 + A)/(1 + A\eta(\theta_{\max})^2)]^r\bigr)$, approached by $r$ distinct nodes clustering at $A$ (and not attained by repeated queries when $r > 1$).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+At $\kappa = e^{i\theta}$ with $\theta \in (0, \pi)$, the principal square root is $\sqrt{\kappa} = e^{i\theta/2}$. Thus
+\[
+  q(\kappa) = \frac{e^{i\theta/2} - 1}{e^{i\theta/2} + 1} = i\tan(\theta/4) = i\eta \in i(0, 1), \qquad
+  t = q(\kappa)^2 = -\eta^2 \in (-1, 0).
+\]
+Along $|\kappa| = 1$, $\kappa^{-1} = \bar{\kappa}$ and $X(\bar{\kappa}) = \overline{X(\kappa)}$, so planar duality forces $|X(e^{i\theta})|^2 = X(e^{i\theta}) X(e^{-i\theta}) = 1$. Since $t = -\eta^2$ is real, every real Schur function satisfies $h(-\eta^2) \in [-1, 1]$, and~\eqref{eq:schur} yields
+\[
+  X(e^{i\theta}) = e^{i\theta/2}\,\frac{1 + i\eta h(-\eta^2)}{1 - i\eta h(-\eta^2)}
+  = \exp\!\Bigl(i\bigl[\tfrac{\theta}{2} + 2\arctan(\eta h(-\eta^2))\bigr]\Bigr).
+\]
+From $|\eta h(-\eta^2)| \le \eta = \tan(\theta/4)$, the principal phase $\arg X(e^{i\theta}) = \frac{\theta}{2} + 2\arctan(\eta h(-\eta^2))$ lies in $[0, \theta]$.
+
+If $h_1$ or $h_2$ is constant $\pm 1$, agreement at $0$ forces $h_1 \equiv h_2$. Otherwise both map $\D$ into $\D$. Since $t = -\eta^2 \in (-1, 0)$ is real,~\eqref{eq:schwarz-pick} applies directly with $|b(-\eta^2)| = \Dpl$ from~\eqref{eq:dpl}. Let $u_j = \atanh h_j(-\eta^2)$, so $|u_1 - u_2| \le 2\atanh\Dpl$. Differentiating gives
+\[
+  \frac{d}{du}\bigl[2\arctan(\eta\tanh u)\bigr]
+  = \frac{2\eta\,\sech^2 u}{1 + \eta^2\tanh^2 u}
+  = \frac{2\eta}{1 + (1 + \eta^2)\sinh^2 u},
+\]
+which is even and decreases strictly in $|u|$ for $\eta \in (0, 1)$. The largest phase spread sits at $u_\pm = \pm\atanh\Dpl$ ($h_\pm = \pm b$, $\alpha = 0$), giving $|\arg X_1 - \arg X_2| \le 4\arctan(\eta\Dpl)$. Because $\Delta\phi \in [0, \theta] \subset [0, \pi)$ and $\sin(\Delta\phi/2)$ increases on $[0, \pi/2]$, chord distance obeys $|X_1 - X_2| = 2\sin(\Delta\phi/2) \le 2\sin(2\arctan(\eta\Dpl)) = \frac{4\eta\Dpl}{1 + \eta^2 \Dpl^2}$.
+
+Theorem~\ref{thm:blaschke} with $\alpha = 0$ realizes these bounds through finite-range isotropic binary media of range $\le \rho$ sharing $S_1,\dots,S_K$ and $X(c_i) = \sqrt{c_i}$. Normal-family compactness lifts convergence of $X_{\mathrm{phys}}$ to compact subsets of $\C\setminus(-\infty, 0]$ for each fixed $\delta > 0$.
+
+For~(2), $0 < a_i, \eta < 1$ implies $\eta^2 < (\eta^2 + a_i)/(1 + a_i \eta^2) < 1$, so $\eta^{2s + 2r} \le \Dpl \le \eta^{2s}$ holds for all $K \ge 1$ and $r \ge 0$. Hold $K$ and $c_1,\dots,c_r$ fixed and expand $\eta = \tan\frac{\pi - \delta}{4} = 1 - \frac{\delta}{2} + O(\delta^2)$. This gives~\eqref{eq:thm5-slope} with $(1 - a_i)/(1 + a_i) = 2\sqrt{c_i}/(c_i + 1)$. Working straight from $\eta^{2s + 2r} \le \Dpl$ avoids nonuniform error terms as $K$ and $r$ grow, and shows that keeping $4\arctan(\eta\Dpl) \le \pi(1 - \gamma)$ forces $s + r = \Omega(1/\delta) = \Omega(Q)$.
+
+For~(3), $\partial_a\bigl[(\eta^2 + a)/(1 + a\eta^2)\bigr] = (1 - \eta^4)/(1 + a\eta^2)^2 > 0$. Thus the infimum over distinct nodes in $I = [A, B]$ is approached as all $r$ nodes bunch near $A$ (for $r > 1$, repeating $A$ gives only one distinct contrast). Since the extremal pair has $\alpha = 0$ (returning $X(c_i) = \sqrt{c_i}$ on every DC query) and $h_{\mathrm{phys}}$ converges uniformly on compact $\Theta_0 \subset (0, \pi)$, the adversary proof of Theorem~2B gives~\eqref{eq:thm5-nonadapt}.
+\end{proof}
+
+\section{Discussion}\label{sec:open}
+
+Four open questions and one conjecture arise naturally from the theorems above.
+
+\begin{question}[Exact $d \ge 3$ isotropic high-$K$ constant]
+For $d \ge 3$ and $K \ge 3$ without calibrations, Theorem~\ref{thm:directional} gives the upper bound $(\kappa - 1)q^K$, while Corollary~\ref{cor:d3} gives the finite-range isotropic lower bound $\frac{2}{d}(\kappa - 1)q^{2\lceil K/2\rceil}$ (contrast Theorem~\ref{thm:hs-twins} at $K = 2$). What is the sharp $d$-dimensional isotropic diameter for $K \ge 3$, and does odd/even parity persist in $d \ge 3$ past $K \in \{1, 2\}$?
+\end{question}
+
+\begin{question}[Minimum feature size]
+Theorem~\ref{thm:blaschke} attains the sharp diameters $(\kappa - 1)D$ for $p \in \{1, 2\}$ by sending inner length scales $\varepsilon, \delta \downarrow 0$. Suppose instead that every feature has size at least $\ell_{\min} > 0$, or that interface curvature or perimeter is bounded at fixed dependence range $\rho$. Does the attainable conductivity spread then drop strictly below $(\kappa - 1)D$, and how does that drop scale with $\ell_{\min}/\rho$?
+\end{question}
+
+\begin{question}[Noisy scattering and micro-CT data]
+Suppose finite-volume sampling or additive Gaussian noise perturbs the estimated $K$-point correlation moments and $r$ calibration readings at level $\sigma_{\mathrm{noise}} > 0$. What is the minimax absolute prediction error balancing the noiseless floor $\frac{1}{2}(\kappa - 1)D$ against noise amplification in the optimal degree-$K$ predictor?
+\end{question}
+
+\begin{question}[Elasticity and multiphase composites]
+How do the paired $K$-point correlation diameters, $S_2$-identical Hashin--Shtrikman twins, and fixed-geometry percolation dichotomies extend to three-dimensional isotropic linear elasticity (effective bulk and shear moduli $K_{\mathrm{eff}}, G_{\mathrm{eff}}$) and to $m$-phase ($m \ge 3$) composites?
+\end{question}
+
+\begin{conjecture}[Randomized adaptive calibration for relative loss]
+Theorem~2B proves that deterministic sequential calibration cannot improve on non-adaptive Zolotarev--Blaschke design for worst-case relative loss on a compact target band $T \subset (0, 1)$, while Theorem~2C proves that volume-fraction-adaptive calibration strictly beats every fixed node for bandwise absolute loss. We conjecture that randomized sequential policies (with loss $\sup_{\text{media}} \E_\pi \sup_{t \in T} |\hat{X}_\pi(t)/X(t) - 1|$) likewise cannot strictly beat~\eqref{eq:thm2b}.
+\end{conjecture}
+
+\section*{Acknowledgments}
+This work was done overwhelmingly by AI models, under author's supervision and/or steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini.
+
+\appendix
+
+\section{Computational Verification, Discrete Homogenization, and Negative Controls}\label{sec:numerics}
+
+The companion archive holds all code, fixed random seeds, and negative controls for the five theorems. We keep exact algebraic and combinatorial checks (no discretization error) separate from separated-scale finite-volume runs and fixed-resolution simulations.
+
+\subsection{High-Precision Analytic, Rational, and Continuous-Band Certificates}\label{subsec:analytic-certs}
+
+\begin{enumerate}
+\item \emph{Directional Chebyshev--Lagrange diameters (Theorem~\ref{thm:directional}).} We checked $36$ cases spanning $K \in \{1,\dots,6\}$ and $\kappa \in \{2, 4, 10, 50, 100, 1000\}$ at $80$-digit precision. The alternating equioscillation pairs $(\mu_+, \mu_-)$ match moments $1,\dots,K$ within $3.16 \times 10^{-81}$, hit the exact diameter $(\kappa - 1)q^K$ within $2.95 \times 10^{-76}$, and obey equioscillation alternation within $4.36 \times 10^{-76}$ (grid supremum excess $9.45 \times 10^{-77}$).
+\item \emph{Planar Schur--Blaschke diameters, LP check, and certified Zolotarev--Blaschke optimal design (Theorem~\ref{thm:blaschke} and Theorem~2B).} Across $8$ multi-contrast calibration cases spanning $K \in \{1,\dots,5\}$ and $r \in \{0,\dots,3\}$, moment matching holds to approximately $3.16 \times 10^{-81}$, exact calibration matching to $9.28 \times 10^{-80}$, multiplicative ratio error to $3.47 \times 10^{-77}$, absolute Schur error to $9.72 \times 10^{-78}$, and exact two-dimensional Hashin--Shtrikman endpoint matching across five volume fractions to $5.40 \times 10^{-79}$. An independent linear-programming moment-cone relaxation audit (fixing $\phi = 1/2, K = 2$) at $\kappa = 50, c_1 = 5$ on a $401$-point spectral grid gives ratio $2.201678 \le 2.201768$ ($99.996\%$ of the exact Schur--Blaschke ceiling). Table~\ref{tab:zolotarev} reports exact continuum-certified two-sided brackets (via alternating rational targets and exact polynomial root counts) for the non-adaptive Zolotarev--Blaschke minimax relative error (Theorem~2B) on the full continuum band $\kappa \in [5, 200]$ ($p = 2, s = 1$; see Figure~\ref{fig:overview}(b)): adding $r = 1, 2, 3$ near-optimal calibration contrasts reduces worst-case relative uncertainty by factors of approximately $4.65\times$, $24.46\times$, and $119.36\times$, respectively (with local $250$-grid derivative-free simplex estimates matching to $3$--$4$ digits, e.g., $0.7677\%$ versus certified $[0.76743896\%, 0.76743897\%]$ at $r = 3$).
+\item \emph{Exact continuous-band separation for bandwise absolute loss (Theorem~2C) and confluent Pick checks.} On the full continuum band $T = I = [0.1, 0.7]$ in the $t = q^p$ coordinate, we verified strict volume-fraction adaptive improvement across all four pairs $(p, s) \in \{1, 2\} \times \{1, 2\}$ by exact rational polynomial root counts (Table~\ref{tab:adaptive}; Figure~\ref{fig:adaptive-plasmonic}(a)). Two fixed-node witnesses certify the lower bound on $M$, while a single $\alpha$-threshold two-node switching policy with exact rational endpoint checks and root counts certifies the upper bound. These certificates sit alongside dense-grid estimates of the policy bound $\max_\alpha \min_a \max_t FP$ (the exact full adaptive minimax value when $s = 1$) and $54$ exact rational confluent Pick Gram-matrix checks, including colliding calibration gaps down to $10^{-11}$ and negative optical coordinates $t = -\eta^2$. On the analytic surrogate family for the calibration construction of Theorem~\ref{thm:blaschke} with closely spaced nodes $a = (0.250, 0.251)$, contour-integral Hermite--Brouwer root finding converges cleanly ($\|u^*\|_1 = 2.29 \times 10^{-4}$, node residual $2.69 \times 10^{-75}$, interpolation residual $1.60 \times 10^{-83}$). This confirms spacing-free conditioning, while checking interpolation conditioning rather than stochastic scale convergence.
+\item \emph{All-dimension Hashin--Shtrikman nested-martingale tensors and Schulgasser sweeps (Theorem~\ref{thm:hs-twins} and Corollary~\ref{cor:d3}).} Exact rational arithmetic confirms all $75$ recursive rank-$d$ laminate tensor identities across $d \in \{2, 3, 4\}$, five volume fractions, and five contrasts up to $\kappa = 1000$ with zero error in $\Q$. A $200{,}000$-draw Monte Carlo audit of the three-dimensional nested-martingale tree at $\phi = 1/3$ is consistent with exact $S_2$ equality across all four separation levels $j \in \{0, 1, 2, 3\}$ (theoretical values $1/3, 7/27, 5/27, 1/9$; maximum standardized difference $z = 1.259$). Iterated trace-preserving Schulgasser sweeps in $d = 3, 4, 5$ ($\kappa = 100, K = 2$) recover the exact $\frac{2}{d}(\kappa - 1)q^2$ gaps ($44.1818, 33.1364, 26.5091$) with residual anisotropy spread $< 2.85 \times 10^{-14}$.
+\item \emph{Exact rational falling-factorial shell counts and explicit parameter certificates (Theorem~\ref{thm:percolation}).} Exact rational arithmetic verifies all $9$ falling-factorial count-matching pairs across $K \in \{1, 2, 3, 4, 5\}$ and $L \in \{10, 30, 50, 100\}$: avoidance moments match identically in $\Q$ for $0 \le \ell \le K$, separate strictly at $\ell = K + 1$, maintain $M_- \ge 1$ identically, and drive $\Prob(M_+ = 0) \to 1$ ($0.990$ at $K = 1, L = 100$; $0.980$ at $K = 3, L = 50$). All $18$ explicit closed-form parameter certificates~\eqref{eq:thm4-params} across $d \in \{2, 3\}$, $K \in \{1, 2, 3\}$, and $\phi \in \{1/3, 1/2, 2/3\}$ satisfy every geometric chain and volume-fraction inequality simultaneously in exact rational arithmetic: using the elementary rational lower bound $e > 8/3$ in $(3^d - 1)e^{-2d}$ yields the exact rational empty-cube base upper bounds $81/512 < 1/4$ in $d = 2$ and $9477/131072 < 1/4$ in $d = 3$, and active-chain base $1/4$; at $\phi = 1/2$, the exact erosion probability is $z(a) = 225/289 \approx 0.7785$ ($d = 2$) and $12167/15625 \approx 0.7787$ ($d = 3$), and the obstacle selection probability is $q_{\mathrm{sel}} \in [0.55037, 0.64223]$; across all $18$ certificates, $0 < q_{\mathrm{sel}} < 1$.
+\item \emph{Unit-circle optical phase and chord identities (Theorem~\ref{thm:plasmonic}).} Across five test cases spanning $K \in \{1,\dots,4\}$, $r \in \{0, 1, 2\}$, and inverse loss angles $Q = 1/\delta \in \{10, 10^2, 10^3, 10^4\}$, formulas~\eqref{eq:dpl}--\eqref{eq:thm5-diam} match direct Schur evaluation to $5.27 \times 10^{-81}$ ($\Dpl$), $1.27 \times 10^{-80}$ (phase diameter), and $2.11 \times 10^{-81}$ (chord diameter), satisfy the uniform envelope $\eta^{2s+2r} \le \Dpl \le \eta^{2s}$ in all cases, and confirm the exact small-$\delta$ calibration slope $s + \sum_{i=1}^r 2\sqrt{c_i}/(c_i + 1)$ (e.g., for $K = 4, c = (4, 25)$ at $Q = 10^4$, finite-difference slope $3.18411$ versus exact limit $3.18462$, leaving phase uncertainty $3.1409\text{ rad}$ out of $\pi - 10^{-4}$; Figure~\ref{fig:adaptive-plasmonic}(b)).
+\end{enumerate}
+
+\begin{table}[!tbp]
+\centering
+\caption{Exact continuum-certified non-adaptive Zolotarev--Blaschke minimax relative error brackets on $\kappa \in [5, 200]$ ($d = 2$ isotropic, $s = 1$; Theorem~2B, Figure~\ref{fig:overview}(b)).}
+\label{tab:zolotarev}
+\footnotesize
+\begin{tabular}{@{}cccc@{}}
+\toprule
+Calibrations $r$ & Certified Near-Optimal Contrasts $c_i$ & Certified Minimax Relative Error Bracket & Reduction vs.\ $r = 0$ \\
+\midrule
+$0$ & --- & $91.6029\%$ (exact at $\kappa = 200$) & $1.0\times$ \\
+$1$ & $107.3577$ & $[19.70666070\%,\; 19.70666071\%]$ & $4.65\times$ \\
+$2$ & $29.8099,\; 152.8291$ & $[3.74510196\%,\; 3.74510198\%]$ & $24.46\times$ \\
+$3$ & $14.1197,\; 62.1822,\; 171.7419$ & $[0.76743896\%,\; 0.76743897\%]$ & $119.36\times$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!tbp]
+\centering
+\caption{Exact rational continuous-band certificates proving strict volume-fraction adaptive separation on $T = I = [0.1, 0.7]$ ($r = 1$; Theorem~2C, Figure~\ref{fig:adaptive-plasmonic}(a)).}
+\label{tab:adaptive}
+\footnotesize
+\begin{tabular}{@{}l>{\centering\arraybackslash}p{3.0cm}>{\centering\arraybackslash}p{2.9cm}>{\centering\arraybackslash}p{3.1cm}@{}}
+\toprule
+Setting $(p, s)$ & Certified Fixed Lower Bound on $M$ & Certified $\phi$-Adaptive Upper Bound & Dense-Grid Policy Bound $\max_\alpha\min_a\max_t FP$ \\
+\midrule
+$p = 2, s = 1$ (2D isotropic, $K \in \{1, 2\}$) & $2.363953$ & $2.359249$ & $2.351035$ \\
+$p = 2, s = 2$ (2D isotropic, $K \in \{3, 4\}$) & $1.419357$ & $1.417348$ & $1.413759$ \\
+$p = 1, s = 1$ (all-$d$ directional, $K = 1$) & $0.580591$ & $0.579565$ & $0.577652$ \\
+$p = 1, s = 2$ (all-$d$ directional, $K = 2$) & $0.349340$ & $0.348896$ & $0.348051$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Exact Discrete Graph Duality and Separated-Scale Finite-Volume Convergence}\label{subsec:fv-ladder}
+
+To test the continuum band-strip construction (Theorems~\ref{thm:directional} and~\ref{thm:blaschke}) by discrete homogenization, we built a two-dimensional periodic finite-volume resistor network along with its topological graph dual. Primal-to-dual tensor inversion matched on six exact rational networks (including a $3 \times 3$ laminate and an asymmetric $3 \times 4$ motif), on floating-point unit networks (error $6.66 \times 10^{-16}$ on a pure laminate and $5.55 \times 10^{-17}$ on an asymmetric $4 \times 4$ motif), and on the first replicate at each ladder stage (max error $1.61 \times 10^{-12}$). Shrinking the horizontal period-to-band-height ratio $\delta \in \{0.50, 0.15, 0.04\}$ while raising strip count $N \in \{16, 48, 128\}$ moves $\sqrt{\det\bar{A}_{\mathrm{eff}}}$ monotonically toward the exact two-dimensional Hashin--Shtrikman continuum limits ($K = 2, \phi = 1/2$; Table~\ref{tab:fv-ladder}, Figure~\ref{fig:discrete}(a)). At the finest grid, the ratio reaches $99.53\%$ ($\kappa = 10$), $98.44\%$ ($\kappa = 50$), and $98.09\%$ ($\kappa = 100$) of the continuum limit, with off-diagonal entries $|A_{xy}| \le 3.3 \times 10^{-3}$.
+
+\begin{table}[!tbp]
+\centering
+\caption{Separated-scale periodic finite-volume approach to the exact two-dimensional Hashin--Shtrikman conductivity ratio ($K = 2, \phi = 1/2$; Figure~\ref{fig:discrete}(a)).}
+\label{tab:fv-ladder}
+\footnotesize
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+Contrast $\kappa$ & Exact 2D HS Ratio & $\delta = 0.50,\; N = 16$ & $\delta = 0.15,\; N = 48$ & $\delta = 0.04,\; N = 128$ & \% of Limit \\
+\midrule
+$10$ & $1.7586$ & $1.5600$ & $1.7015$ & $1.7503$ & $99.53\%$ \\
+$50$ & $6.1598$ & $4.2459$ & $5.7326$ & $6.0637$ & $98.44\%$ \\
+$100$ & $11.7096$ & $7.2892$ & $10.9790$ & $11.4862$ & $98.09\%$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!tbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig4_discrete_benchmarks_s025.pdf}
+\caption{\textbf{Separated-scale finite-volume convergence and reduced-scale two-dimensional torus winding-rank illustration.}
+\textbf{(a)}~Periodic finite-volume conductivity ratios across three refinement stages $(\delta, N)$ approaching the exact continuum two-dimensional Hashin--Shtrikman ratio at $\phi = 1/2$ (Table~\ref{tab:fv-ladder}), reaching $99.5\%$, $98.4\%$, and $98.1\%$ of the continuum limit.
+\textbf{(b)}~Effective conductivity $\sigma_{\mathrm{eff}}(\kappa)$ versus phase contrast $\kappa \in [10, 10^4]$ on the resolved $256 \times 256$ periodic two-dimensional torus winding-rank illustration (Section~\ref{subsec:discrete-gpu}; reduced-scale illustration with $\phi_+ = 0.859$ vs.\ $\phi_- = 0.664$, not $S_1/S_2$-matched): the percolating plus geometry grows linearly ($\sigma_+ \sim 0.6735\,\kappa$, reaching $6734.93$ at $\kappa = 10^4$) while the insulating minus geometry saturates horizontally at $6.80$, opening a $990\times$ separation.}
+\label{fig:discrete}
+\end{figure}
+
+\begin{figure}[!tbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig5_shell_winding_control_s025.pdf}
+\caption{\textbf{Finite-resolution shell benchmarks and three-dimensional winding-rank negative control.}
+Effective conductivities at $\kappa = 10$ (hatched teal) and $\kappa = 1000$ (navy) on periodic shell grids ($1024^2$ in 2D, $128^3$ in 3D; Section~\ref{subsec:discrete-gpu}), computed by FFT-preconditioned conjugate gradients and cross-checked with a standalone primal--dual solenoidal solver. On the $1024^2$ grid, the percolating 2D plus geometry (winding rank $2$, $\phi = 0.692$) climbs linearly to $265.84$, whereas the 2D minus geometry (winding rank $0$, $\phi = 0.724$) levels off at $8.00$ even with a higher conducting fraction. Both coarse $128^3$ 3D grids have winding rank $0$ and saturate near $1.7$, acting as a clear topological negative control.}
+\label{fig:shells}
+\end{figure}
+
+\subsection{Large-Scale FFT-Preconditioned Homogenization and Topological Negative Controls}\label{subsec:discrete-gpu}
+
+We also ran periodic discrete homogenization with FFT-preconditioned conjugate gradients on the forward-edge resistor graph across three fixed-resolution tests (treated as finite-grid illustrations rather than scale-limit proofs). Every fixed-geometry shell endpoint was checked independently by a standalone primal--dual solenoidal solver:
+\begin{enumerate}
+\item \emph{Two-dimensional dead-leaves isotropic mosaic ($1024 \times 1024$, $4$ replicates, $K = 2, \phi \approx 0.5$).} Empirical volume fractions agree closely ($S_1^+ = 0.4989$ vs.\ $S_1^- = 0.4988$), radial pair-correlation discrepancy across lags $r \in [0, 24]$ is small (mean $1.16 \times 10^{-3}$, max $2.08 \times 10^{-3}$), and the two diagonal effective components agree closely ($|A_{xx} - A_{yy}|/\bar{A} < 3.8\%$; noting that diagonal entries alone do not certify full rotational isotropy). Even at this modest finite inner-scale resolution, the measured ratio climbs from $1.23\times$ ($\kappa = 10$) to $2.03\times$ ($\kappa = 50$) and $2.61\times$ ($\kappa = 100$: $16.42$ vs.\ $6.29$, cleanly inside the continuum 2D Hashin--Shtrikman interval $[2.92, 34.22]$).
+\item \emph{Three-dimensional nested-martingale $S_2$ Hashin--Shtrikman twins ($128^3$, $6$ replicates).} At $\phi = 1/3$, the finite-cube realizations separate monotonically with contrast: $1.09\times$ ($\kappa = 10$), $1.59\times$ ($\kappa = 50$), and $1.86\times$ ($\kappa = 100$: $15.36$ vs.\ $8.26$, inside the 3D Hashin--Shtrikman bracket $[2.43, 25.84]$, Figure~\ref{fig:kpoint-hs}(b), with observed sample fractions $0.3406$ vs.\ $0.3024$ and max radial $S_2$ difference $0.0405$). At $\phi = 1/2$, the $6$ finite $128^3$ draws exhibit larger finite-sample imbalance ($S_1 = 0.5491$ vs.\ $0.4383$, max radial $S_2$ difference $0.1132$), yielding ratios $0.939\times$ ($\kappa = 10$), $1.128\times$ ($\kappa = 50$), and $1.194\times$ ($\kappa = 100$: $26.12$ vs.\ $21.88$). This documents the finite-volume sampling fluctuations and substantial scale separation required in three dimensions relative to the $10.64\times$ continuum Hashin--Shtrikman limit.
+\item \emph{Reduced-scale fixed-geometry shell regimes and three-dimensional finite-resolution negative control (Theorem~\ref{thm:percolation}).} The reduced-scale finite-resolution shell illustrations below do \emph{not} match $S_1$ or $S_2$ (e.g., on the $1024 \times 1024$ grid, empirical conducting fractions differ and the maximum radial $S_2$ discrepancy is $0.086$); rather, they illustrate percolating versus non-percolating topological winding-rank regimes at finite voxel resolution:
+\begin{itemize}
+\item On a resolved $256 \times 256$ periodic two-dimensional torus illustration (shell width $1.536\,\Delta x$, realized conducting fractions $\phi_+ = 0.8588$ and $\phi_- = 0.6643$), increasing $\kappa$ across $10, 10^2, 10^3, 10^4$ drives the minus medium to clean saturation ($\sigma_- = 3.75, 6.23, 6.75, 6.80$) while the plus medium grows linearly ($\sigma_+ = 7.53, 68.31, 674.38, 6734.93$, observed $\sigma_+/\kappa = 0.6735$ at $\kappa = 10^4$, ratio $990.0\times$; Figure~\ref{fig:discrete}(b)).
+\item On the $1024 \times 1024$ two-dimensional fixed-geometry pair ($\kappa = 10 \to 1000$; Figure~\ref{fig:shells}), $\sigma_-$ saturates at $8.00$ while $\sigma_+$ grows linearly to $265.84$ (observed $\sigma_+/\kappa = 0.2658$ at $\kappa = 10^3$, ratio $33.21\times$), \emph{even though the insulating minus realization has a slightly higher conducting fraction} ($0.7237$ vs.\ $0.6925$).
+\item \emph{Three-dimensional finite-resolution negative control ($128^3$).} At coarse $128^3$ voxel resolution with reduced-scale shell counts, \emph{both} three-dimensional realizations saturate near $1.7$ across $\kappa = 10 \to 1000$ ($1.72$ vs.\ $1.64$ at $\kappa = 1000$; conducting fractions $0.0684$ and $0.1103$; Figure~\ref{fig:shells}). An independent standalone primal--dual regeneration matched all four phase fractions bitwise, reproduced all $8$ endpoints across $\kappa \in \{10, 1000\}$ ($20$ directional solves) within $6.58 \times 10^{-11}$ (dual solenoidal energies within $2.11 \times 10^{-9}$, max divergence $8.67 \times 10^{-13}$), and computed exact high-edge periodic torus \emph{winding ranks}: $2$ (2D plus), $0$ (2D minus), $0$ (3D plus), and $0$ (3D minus). On any periodic network of winding rank $0$, every lifted cycle sum of an imposed affine gradient vanishes on each conducting component, allowing a periodic corrector to cancel every high-conductance edge drop and forcing uniformly bounded energy in $\kappa$; conversely, in two dimensions, winding rank $2$ guarantees linear $\Theta(\kappa)$ growth in every direction by Cauchy--Schwarz. In this coarse three-dimensional example, the voxel geometry lacks spanning cycles (noting that the conservative three-dimensional analytic parameter $L = 2.87 \times 10^8$ in Theorem~\ref{thm:percolation} is a sufficient proof bound rather than a necessary threshold).
+\end{itemize}
+\end{enumerate}
+
+\clearpage
+{\footnotesize
+\begin{thebibliography}{38}
+\raggedright
+
+\bibitem{Bak71}
+N.~S.~Bakhvalov,
+\emph{On the optimality of linear methods for operator approximation in convex classes of functions},
+U.S.S.R.\ Comput.\ Math.\ Math.\ Phys.\ \textbf{11} (1971), no.~4, 244--249 (transl.\ of Zh.\ Vychisl.\ Mat.\ Mat.\ Fiz.\ \textbf{11} (1971), no.~4, 1014--1018),
+\url{https://doi.org/10.1016/0041-5553(71)90017-6}
+
+\bibitem{BGP12}
+I.~Benjamini, O.~Gurel-Gurevich, and R.~Peled,
+\emph{On $K$-wise independent distributions and Boolean functions},
+preprint (2012), \S4.6, arXiv:1201.3261,
+\url{https://arxiv.org/abs/1201.3261}
+
+\bibitem{Ber78}
+D.~J.~Bergman,
+\emph{The dielectric constant of a composite material---a problem in classical physics},
+Phys.\ Rep.\ \textbf{43} (1978), no.~9, 377--407,
+\url{https://doi.org/10.1016/0370-1573(78)90009-1}
+
+\bibitem{Ber80}
+D.~J.~Bergman,
+\emph{Exactly solvable microscopic geometries and rigorous bounds for the complex dielectric constant of a two-component composite material},
+Phys.\ Rev.\ Lett.\ \textbf{44} (1980), no.~19, 1285--1287,
+\url{https://doi.org/10.1103/PhysRevLett.44.1285}
+
+\bibitem{Bog26}
+P.~Bogdan,
+\emph{On fourteen problems in the theory of composites},
+preprint (2026), arXiv:2611.29402,
+\url{https://arxiv.org/abs/2611.29402}
+
+\bibitem{CM95}
+K.~E.~Clark and G.~W.~Milton,
+\emph{Optimal bounds correlating electric, magnetic and thermal properties of two-phase, two-dimensional composites},
+Proc.\ R.\ Soc.\ Lond.\ A \textbf{448} (1995), no.~1933, 161--190,
+\url{https://doi.org/10.1098/rspa.1995.0011}
+
+\bibitem{Dyk71}
+A.~M.~Dykhne,
+\emph{Conductivity of a two-dimensional two-phase system},
+Sov.\ Phys.\ JETP \textbf{32} (1971), no.~1, 63--65.
+
+\bibitem{DMR87}
+N.~Dyn, C.~A.~Micchelli, and T.~J.~Rivlin,
+\emph{Blaschke products and optimal recovery in $H^\infty$},
+Calcolo \textbf{24} (1987), no.~1, 1--21,
+\url{https://doi.org/10.1007/BF02576413}
+
+\bibitem{FF20}
+M.~Fern\'andez and F.~Fritzen,
+\emph{On the generation of periodic discrete structures with identical two-point correlation},
+Proc.\ R.\ Soc.\ A \textbf{476} (2020), no.~2242, 20200568 (arXiv:2002.01234),
+\url{https://doi.org/10.1098/rspa.2020.0568}
+
+\bibitem{FM86}
+G.~A.~Francfort and F.~Murat,
+\emph{Homogenization and optimal bounds in linear elasticity},
+Arch.\ Ration.\ Mech.\ Anal.\ \textbf{94} (1986), no.~4, 307--334,
+\url{https://doi.org/10.1007/BF00280908}
+
+\bibitem{GP83}
+K.~Golden and G.~Papanicolaou,
+\emph{Bounds for effective parameters of heterogeneous media by analytic continuation},
+Commun.\ Math.\ Phys.\ \textbf{90} (1983), no.~4, 473--491,
+\url{https://doi.org/10.1007/BF01216179}
+
+\bibitem{Gom26}
+C.~J.~Gommes,
+\emph{Surface correlation functions of dead-leaves models},
+Phys.\ Rev.\ E \textbf{114} (2026), 035504 (arXiv:2604.11236),
+\url{https://doi.org/10.1103/4mv1-9xzd}
+
+\bibitem{GJT12a}
+C.~J.~Gommes, Y.~Jiao, and S.~Torquato,
+\emph{Density of states for a specified correlation function and the energy landscape},
+Phys.\ Rev.\ Lett.\ \textbf{108} (2012), no.~8, 080601,
+\url{https://doi.org/10.1103/PhysRevLett.108.080601}
+
+\bibitem{GJT12b}
+C.~J.~Gommes, Y.~Jiao, and S.~Torquato,
+\emph{Microstructural degeneracy associated with a two-point correlation function and its information content},
+Phys.\ Rev.\ E \textbf{85} (2012), no.~5, 051140 (arXiv:1205.3382),
+\url{https://doi.org/10.1103/PhysRevE.85.051140}
+
+\bibitem{Gra16}
+Y.~Grabovsky,
+\emph{Composite Materials: Mathematical Theory and Exact Relations},
+IOP Publishing, Bristol, 2016,
+\url{https://doi.org/10.1088/978-0-7503-1048-2}
+
+\bibitem{Gra21}
+Y.~Grabovsky,
+\emph{Reconstructing Stieltjes functions from their approximate values: a search for a needle in a haystack},
+preprint (2021), arXiv:2101.02775,
+\url{https://arxiv.org/abs/2101.02775}
+
+\bibitem{HS62}
+Z.~Hashin and S.~Shtrikman,
+\emph{A variational approach to the theory of the effective magnetic permeability of multiphase materials},
+J.\ Appl.\ Phys.\ \textbf{33} (1962), no.~10, 3125--3131,
+\url{https://doi.org/10.1063/1.1728579}
+
+\bibitem{Jeu97}
+D.~Jeulin,
+\emph{Dead leaves models: from space tessellation to random functions},
+in \emph{Advances in Theory and Applications of Random Sets} (Fontainebleau, 1996), D.~Jeulin (ed.), World Scientific, River Edge, NJ, 1997, pp.~137--156.
+
+\bibitem{JST10}
+Y.~Jiao, F.~H.~Stillinger, and S.~Torquato,
+\emph{Geometrical ambiguity of pair statistics.\ II.\ Heterogeneous media},
+Phys.\ Rev.\ E \textbf{82} (2010), no.~1, 011106 (arXiv:1007.1374),
+\url{https://doi.org/10.1103/PhysRevE.82.011106}
+
+\bibitem{JKO94}
+V.~V.~Jikov, S.~M.~Kozlov, and O.~A.~Oleinik,
+\emph{Homogenization of Differential Operators and Integral Functionals},
+Springer-Verlag, Berlin, 1994,
+\url{https://doi.org/10.1007/978-3-642-84659-5}
+
+\bibitem{Kel64}
+J.~B.~Keller,
+\emph{A theorem on the conductivity of a composite medium},
+J.\ Math.\ Phys.\ \textbf{5} (1964), no.~4, 548--549,
+\url{https://doi.org/10.1063/1.1704146}
+
+\bibitem{KMM20}
+C.~Kern, O.~D.~Miller, and G.~W.~Milton,
+\emph{Tight bounds on the effective complex permittivity of isotropic composites and related problems},
+Phys.\ Rev.\ Applied \textbf{14} (2020), no.~5, 054068,
+\url{https://doi.org/10.1103/PhysRevApplied.14.054068}
+
+\bibitem{KVZ12}
+J.~K.~Kraus, P.~S.~Vassilevski, and L.~T.~Zikatanov,
+\emph{Polynomial of best uniform approximation to $x^{-1}$ and smoothing in two-level methods},
+Comput.\ Methods Appl.\ Math.\ \textbf{12} (2012), no.~4, 448--468 (arXiv:1002.1859),
+\url{https://doi.org/10.2478/cmam-2012-0026}
+
+\bibitem{Mat68}
+G.~Matheron,
+\emph{Sch\'ema bool\'een s\'equentiel de partition al\'eatoire},
+Technical Report No.~83, Centre de Morphologie Math\'ematique, \'Ecole des Mines de Paris, 1968.
+
+\bibitem{Mil81a}
+G.~W.~Milton,
+\emph{Bounds on the complex permittivity of a two-component composite material},
+J.\ Appl.\ Phys.\ \textbf{52} (1981), no.~8, 5286--5293,
+\url{https://doi.org/10.1063/1.329385}
+
+\bibitem{Mil81b}
+G.~W.~Milton,
+\emph{Bounds on the transport and optical properties of a two-component composite material},
+J.\ Appl.\ Phys.\ \textbf{52} (1981), no.~8, 5294--5304,
+\url{https://doi.org/10.1063/1.329386}
+
+\bibitem{Mil02}
+G.~W.~Milton,
+\emph{The Theory of Composites},
+Cambridge University Press, Cambridge, 2002 (SIAM Classics in Applied Mathematics reprint, 2022),
+\url{https://doi.org/10.1137/1.9781611977486}
+
+\bibitem{Mil21}
+G.~W.~Milton,
+\emph{Some open problems in the theory of composites},
+Phil.\ Trans.\ R.\ Soc.\ A \textbf{379} (2021), no.~2202, 20200115,
+\url{https://doi.org/10.1098/rsta.2020.0115}
+
+\bibitem{MP22}
+G.~W.~Milton and M.~Putinar,
+\emph{A theory of composites perspective on matrix valued Stieltjes functions},
+preprint (2022), arXiv:2206.02926,
+\url{https://arxiv.org/abs/2206.02926}
+
+\bibitem{Pen18}
+M.~D.~Penrose,
+\emph{Leaves on the line and in the plane},
+preprint (2018), arXiv:1806.03696,
+\url{https://arxiv.org/abs/1806.03696}
+
+\bibitem{QT96}
+J.~Quintanilla and S.~Torquato,
+\emph{Microstructure and conductivity of hierarchical laminate composites},
+Phys.\ Rev.\ E \textbf{53} (1996), no.~5, 4368--4378,
+\url{https://doi.org/10.1103/PhysRevE.53.4368}
+
+\bibitem{Sch77}
+K.~Schulgasser,
+\emph{Bounds on the conductivity of statistically isotropic polycrystals},
+J.\ Phys.\ C: Solid State Phys.\ \textbf{10} (1977), no.~3, 407--417,
+\url{https://doi.org/10.1088/0022-3719/10/3/011}
+
+\bibitem{Shv83}
+M.~I.~Shvidler,
+\emph{Effective conductivity of two-dimensional anisotropic media},
+Sov.\ Phys.\ JETP \textbf{57} (1983), no.~3, 688--690.
+
+\bibitem{ST21}
+M.~Skolnick and S.~Torquato,
+\emph{Understanding degeneracy of two-point correlation functions via Debye random media},
+Phys.\ Rev.\ E \textbf{104} (2021), no.~4, 045306 (arXiv:2107.12856),
+\url{https://doi.org/10.1103/PhysRevE.104.045306}
+
+\bibitem{ST25}
+M.~Skolnick and S.~Torquato,
+\emph{Accurate formula for the effective conductivity of highly clustered two-phase materials},
+Phys.\ Rev.\ Materials \textbf{9} (2025), no.~5, 055601 (arXiv:2503.18715),
+\url{https://doi.org/10.1103/PhysRevMaterials.9.055601}
+
+\bibitem{Tar85}
+L.~Tartar,
+\emph{Estimations fines des coefficients homog\'en\'eis\'es},
+in \emph{Ennio de Giorgi Colloquium} (Paris, 1983), Research Notes in Mathematics \textbf{125}, Pitman, Boston, 1985, pp.~168--187.
+
+\bibitem{Tor02}
+S.~Torquato,
+\emph{Random Heterogeneous Materials: Microstructure and Macroscopic Properties},
+Interdisciplinary Applied Mathematics \textbf{16}, Springer-Verlag, New York, 2002,
+\url{https://doi.org/10.1007/978-1-4757-6355-3}
+
+\bibitem{TW80}
+J.~F.~Traub and H.~Wo\'zniakowski,
+\emph{A General Theory of Optimal Algorithms},
+ACM Monograph Series, Academic Press, New York, 1980.
+
+\end{thebibliography}}
+
+\end{document}

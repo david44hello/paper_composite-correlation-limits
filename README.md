@@ -1,9 +1,13 @@
 # Spatial Correlations Cannot Pin Down a Composite's Conductivity or Tell Whether It Percolates
 
 **Author:** Dave Goel ([ORCID 0009-0008-7568-1943](https://orcid.org/0009-0008-7568-1943))  
-**Release:** `v1` (December 17, 2026)
+**Version:** v2  
+**Permanent record:** https://mathpreprints.org/NPHCG.PRXVX  
+**Preprint (Zenodo, v2):** https://doi.org/10.5281/zenodo.25551206  
+**Preprint (Zenodo, all versions):** https://doi.org/10.5281/zenodo.25324715  
+**Preprint (Hexagon):** https://hexagonmath.org/2612.04549
 
-This repository contains the frozen manuscript (`v1`), public LaTeX source with figures, and Lean 4 formalization companion (`lean/` and `comparator/`) for *Spatial Correlations Cannot Pin Down a Composite's Conductivity or Tell Whether It Percolates*.
+This repository contains the manuscript, its LaTeX source, and the Lean 4 formalization (`lean/`, `comparator/`).
 
 ## Summary
 
@@ -13,16 +17,16 @@ Predicting effective conductivity or optical response of a two-phase composite f
 
 | Path | Description |
 | --- | --- |
-| `paper/composite_correlation_limits_v1.pdf` | Frozen `v1` manuscript PDF (28 pages) |
-| `paper/composite_correlation_limits.tex` | Public LaTeX source for `v1` |
+| `paper/composite_correlation_limits_v2.pdf` | Manuscript PDF (`v2`, 28 pages) |
+| `paper/composite_correlation_limits_v2.tex` | LaTeX source (`v2`) |
 | `paper/figures/` | Five vector figure PDFs |
-| `lean/` | Pure-Mathlib Lean 4 (`v4.35.0`) formalization (`CompositeCorrelation`, `35` mapped declarations across `14` `.lean` files, `0` custom axioms, net `0` unproved cited inputs) |
+| `lean/` | Lean 4 formalization, statement by statement in `lean/CLAIM_MAP.tsv` |
 | `comparator/` | Sandboxed `lake comparator` challenge file (`Challenge.lean`), configuration (`comparator.json`), and verification guide (`nanoda 0.4.32`) |
 | `SHA256SUMS` | SHA-256 checksums for the manuscript, source, figures, repository metadata, and frozen statement digest |
 
-## Lean 4 Verification Scope
+## Lean 4 Verification
 
-- **Scope (`35` mapped declarations, `0` custom axioms, net `0` unproved cited inputs; stochastic homogenization, H-convergence, and continuum percolation reductions kept in paper):** We verify in Lean 4 (`v4.35.0`, Mathlib `v4.35.0`), checked with `lake comparator` using `nanoda 0.4.32`, the bounds, identities, and extremal examples to which the proofs reduce random two-phase media: the spectral-moment bound of Theorem 1 and its sharpness together with the best-approximation error it uses; the Schwarz–Pick–Blaschke bound (8), the exact absolute and multiplicative diameters of Theorem 2 over pairs of real Schur functions with their extremal pairs, the planar Hashin–Shtrikman recovery and peaks, and the strict inequality (11) of Theorem 2C; the Hashin–Shtrikman bounds of Theorem 3 from two spectral moments, identity (14), and the nested-laminate formula; the alternating Lagrange weights of Theorem 4, weight ratios, and parameter checks (15); and the unit-modulus law, phase and chord diameters, expansion (18), and inverse-loss bound for the phase of Theorem 5. The reduction from random media to spectral measures and Schur functions (stochastic homogenization, H-convergence, and continuum percolation) remains outside the formalization. See [`lean/README.md`](lean/README.md), [`lean/CLAIM_MAP.tsv`](lean/CLAIM_MAP.tsv), [`lean/WHAT_TO_READ.md`](lean/WHAT_TO_READ.md), and [`comparator/README.md`](comparator/README.md) for verification instructions and theorem-by-theorem mappings.
+Lean 4 source: https://github.com/david44hello/paper_composite-correlation-limits/tree/v1/lean (checked with `lake comparator` using `nanoda` 0.4.32). All 35 checked statements (on spectral measures on [0, 1] and real Schur functions, to which the paper reduces the media: the bound of Theorem 1 and its sharpness, each also as a deduction from facts of Kraus, Vassilevski, and Zikatanov, 2012, that are proved here too, the exact diameters of Theorem 2 with its planar Hashin–Shtrikman part and Equations 8 and 11, the bounds of Theorem 3 from two moments, the algebraic identity in Equation 14, and the closed form of the laminate recursion, the weights and selected parameter checks of Theorem 4, and the phase law, the diameters, Equation 18, and the loss bound for the phase of Theorem 5) are proved unconditionally using only Lean's three standard axioms. Theorems 1–5 for random media, Lemmas 2.1 and 2.2, the media that attain the bounds, the adaptive designs, and percolation are not formalized as stated.
 
 ## How to Verify
 
